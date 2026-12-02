@@ -1,0 +1,25 @@
+PAGE PROVISOIRE BIKE TRIBU – MODE D'EMPLOI
+==========================================
+
+1) OUVRIR LE SITE AU PUBLIC (le jour du lancement)
+   - Sur GitHub, ouvrir le fichier  biketribu-site/gate.js  (icône crayon)
+   - Remplacer   var ACTIVE = true;   par   var ACTIVE = false;
+   - "Commit changes". Le site est ouvert à tous en ~1 minute.
+   (Option : supprimer ensuite le dossier "bientot" et ce fichier, sans urgence.)
+
+2) CODE D'ACCÈS ACTUEL
+   TRIBU2027   (majuscules/minuscules sans importance)
+
+3) DONNER L'ACCÈS À UN TESTEUR
+   - soit lui communiquer le code, à saisir sur la page d'accueil ("Accès testeurs") ;
+   - soit lui envoyer le lien direct :  https://www.biketribu.com/?acces=TRIBU2027
+   L'accès est mémorisé 30 jours sur son appareil.
+
+4) CHANGER LE CODE
+   Demander à Claude un nouveau code : il calcule l'empreinte à coller dans gate.js
+   (ligne HASHES). On peut mettre plusieurs codes (un par groupe de testeurs).
+
+LIMITE À CONNAÎTRE
+   C'est un verrou "de courtoisie" : il tient les visiteurs à l'écart, mais il n'est pas
+   une sécurité. Le dépôt GitHub étant public, quelqu'un de technique peut lire les
+   pages. Ne rien y mettre de confidentiel (tarifs internes, contrats, données clients).

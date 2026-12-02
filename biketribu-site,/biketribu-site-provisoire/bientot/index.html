@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bike Tribu – Bientôt : le vélo, tout simplement.</title>
+<meta name="description" content="Bike Tribu, location de vélos électriques pour plusieurs personnes, tout compris, à Labenne. À glisser sous le sapin : une semaine d'essai. Le nouveau site et l'application arrivent bientôt.">
+<meta property="og:title" content="Bike Tribu – À glisser sous le sapin">
+<meta property="og:description" content="Le cadeau qui ne se déballe pas… il se roule. Une semaine d'essai Bike Tribu.">
+<meta property="og:image" content="https://www.biketribu.com/img/bt-fb70daba65c8d3d15b6be7602faa06b7.png">
+<link rel="canonical" href="https://www.biketribu.com/bientot/">
+<link rel="icon" href="/img/bt-2229f2ee1ee4448baa58986f6fc92a46.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="/gate.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip}
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif;color:#26334A;background:#FFF4EB;line-height:1.55;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:'Poppins',system-ui,sans-serif;font-weight:800;color:#2F4668;margin:0;line-height:1.15}
+a{color:#2F4668}
+img{max-width:100%;display:block}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.top img.logo{width:84px;height:84px;filter:drop-shadow(0 3px 6px rgba(38,51,74,.25))}
+.pill{display:inline-block;font-family:'Poppins',sans-serif;font-weight:600;font-size:13px;color:#2F4668;background:#FFCEA6;border:1.5px solid #2F4668;border-radius:999px;padding:6px 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:'Poppins',sans-serif;font-weight:600;font-size:16px;text-decoration:none;border-radius:999px;padding:14px 26px;border:2px solid #2F4668;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn-main{background:#2F4668;color:#fff}
+.btn-alt{background:#fff;color:#2F4668}
+.hero{background:#E3F0FF;border-radius:0 0 36px 36px}
+.hero .wrap{display:grid;gap:26px;padding-top:6px;padding-bottom:40px}
+.hero h1{font-size:clamp(34px,8vw,60px)}
+.hero p.lead{font-size:clamp(17px,4.4vw,21px);margin:14px 0 22px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.photos div{background:#fff;border-radius:22px;padding:10px;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;overflow:hidden}
+.photos img{width:100%;height:100%;object-fit:contain}
+section{padding:46px 0 6px}
+section h2{font-size:clamp(26px,6vw,38px);margin-bottom:8px}
+section p.sub{margin:0 0 22px;font-size:18px;max-width:38em}
+.noel{max-width:620px;margin:0 auto}
+.noel .box{background:#fff;border:2px solid #2F4668;border-radius:30px;padding:26px 20px 28px;text-align:center;box-shadow:0 14px 34px rgba(38,51,74,.14);overflow:hidden}
+.noel .pill{background:#FFCEA6}
+.noel h2{margin:14px 0 4px;font-size:clamp(30px,8vw,46px)}
+.noel h2 em{font-style:normal;color:#C8102E}
+.gift{position:relative;max-width:480px;margin:34px auto 6px;transform:rotate(-2deg);padding:0 4px}
+.gift .gc{position:relative;background:#C8102E;border-radius:18px;padding:22px 22px 18px;color:#fff;text-align:left;border:2px dashed rgba(255,255,255,.7);box-shadow:0 12px 26px rgba(200,16,46,.3);overflow:hidden}
+.gift .gc::after{content:"";position:absolute;top:0;bottom:0;right:17%;width:9%;background:#FBE3E8}
+.gift .lab{font-family:'Poppins',sans-serif;font-weight:600;letter-spacing:.28em;font-size:11px;opacity:.9}
+.gift .t{font-family:'Poppins',sans-serif;font-weight:800;font-size:clamp(26px,7vw,38px);line-height:1.05;margin:10px 0 18px;max-width:68%}
+.gift .p{font-family:'Poppins',sans-serif;font-weight:600;color:#FFC857;font-size:clamp(14px,3.8vw,18px)}
+.gift .pour{font-size:12.5px;margin-top:6px;max-width:55%}
+.gift .pour span{display:block;border-bottom:1.5px solid rgba(255,255,255,.7);height:20px}
+.bow{position:absolute;top:-30px;right:11%;width:clamp(78px,20vw,112px);z-index:2}
+.punch{font-family:'Poppins',sans-serif;font-weight:700;font-size:clamp(16px,4.4vw,21px);margin:22px 0 0;color:#2F4668}
+.bike{width:100%;max-width:400px;height:auto;margin:6px auto 0}
+.small{font-size:13.5px;max-width:520px;margin:6px auto 0}
+.noel .cta{justify-content:center;margin-top:20px}
+.cards{display:grid;gap:14px}
+.card{background:#fff;border:1.5px solid #F0D9C8;border-radius:22px;padding:20px 22px}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{margin:0;font-size:16.5px}
+.proof{margin-top:26px;font-weight:700;color:#2F4668}
+.access{margin:46px auto 0;max-width:560px;text-align:center}
+.access .btn{font-size:15px;padding:12px 22px}
+#form{display:none;margin-top:16px;background:#fff;border:1.5px solid #2F4668;border-radius:22px;padding:20px}
+#form.open{display:block}
+#form label{display:block;font-weight:700;margin-bottom:10px;color:#2F4668}
+#form .row{display:flex;gap:10px;flex-wrap:wrap}
+#form input{flex:1 1 180px;min-width:0;font:inherit;font-size:18px;letter-spacing:1px;padding:13px 16px;border-radius:999px;border:2px solid #2F4668;background:#FFF4EB;color:#26334A;text-transform:uppercase}
+#msg{min-height:24px;margin:10px 0 0;font-weight:700}
+#msg.err{color:#B3261E}
+footer{margin-top:50px;background:#2F4668;color:#fff;padding:30px 0 36px;font-size:15.5px}
+footer a{color:#fff}
+footer .wrap{display:grid;gap:8px}
+footer .slogan{font-family:'Poppins',sans-serif;font-weight:600;font-size:18px}
+@media(min-width:760px){
+ .hero .wrap{grid-template-columns:1.05fr .95fr;align-items:center;padding-bottom:54px}
+ .cards{grid-template-columns:repeat(2,1fr)}
+ .top img.logo{width:104px;height:104px}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="top" style="grid-column:1/-1">
+      <img class="logo" src="/img/bt-fb70daba65c8d3d15b6be7602faa06b7.png" alt="Bike Tribu">
+      <span class="pill">Bientôt en ligne</span>
+    </div>
+    <div>
+      <h1>Le vélo,<br>tout simplement.</h1>
+      <p class="lead">Bike Tribu loue des vélos électriques pour plusieurs personnes, tout compris, depuis Labenne. Notre nouveau site et notre application de réservation arrivent bientôt.</p>
+      <div class="cta">
+        <a class="btn btn-main" href="mailto:contact@biketribu.com?subject=Je%20veux%20%C3%AAtre%20pr%C3%A9venu%20du%20lancement%20de%20Bike%20Tribu">Être prévenu du lancement</a>
+        <a class="btn btn-alt" href="https://www.instagram.com/bike.tribu" rel="noopener">Suivez-nous sur Instagram</a>
+      </div>
+    </div>
+    <div class="photos">
+      <div><img src="/img/bt-ba4d39de6d8143a378e7225048aa46f0.webp" alt="Yuvy 3" loading="eager"></div>
+      <div><img src="/img/bt-0db43937130dd997278ec39ea3be070d.webp" alt="Cargorille" loading="eager"></div>
+      <div><img src="/img/bt-f77cd1a2d86771ba1286ba96975e4ccf.webp" alt="Jumbo" loading="lazy"></div>
+      <div><img src="/img/bt-5fbddf0588d6887e8cfa60c9010115b3.webp" alt="T1 Pro" loading="lazy"></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section>
+    <div class="noel">
+      <div class="box">
+        <span class="pill">Idée cadeau de Noël</span>
+        <h2>À glisser <em>sous le sapin.</em></h2>
+        <div class="gift" role="img" aria-label="Carte cadeau Bike Tribu : une semaine d'essai, 150 euros TTC">
+          <svg class="bow" viewBox="0 0 130 100" aria-hidden="true"><g fill="#B00D27" stroke="#7A0A1B" stroke-width="2.5" stroke-linejoin="round"><path d="M65 55 C40 10 4 8 6 36 C8 62 44 62 65 55Z"/><path d="M65 55 C90 10 126 8 124 36 C122 62 86 62 65 55Z"/><path d="M62 58 L34 96 L52 90 L66 62Z"/><path d="M68 58 L96 96 L78 90 L64 62Z"/></g><rect x="52" y="40" width="26" height="26" rx="7" fill="#D6172F" stroke="#7A0A1B" stroke-width="2.5"/></svg>
+          <div class="gc">
+            <div class="lab">CARTE CADEAU</div>
+            <div class="t">Une semaine d'essai</div>
+            <div class="p">Bike Tribu · 150 € TTC</div>
+            <div class="pour"><span>Pour :</span><span>De la part de :</span></div>
+          </div>
+        </div>
+        <p class="punch">Le cadeau qui ne se déballe pas… il se roule.</p>
+        <img class="bike" src="/img/bt-f77cd1a2d86771ba1286ba96975e4ccf.webp" alt="Jumbo, vélo électrique biplace avec deux sièges bébé">
+        <p class="small"><b>Semaine d'essai : à partir de 150 € TTC.</b><br>Du lundi au vendredi. Remboursée sur vos loyers si vous rejoignez la tribu pour 36 mois.</p>
+        <div class="cta">
+          <a class="btn btn-main" href="mailto:contact@biketribu.com?subject=Je%20veux%20offrir%20une%20semaine%20d%27essai%20Bike%20Tribu&body=Bonjour%2C%0A%0AJe%20souhaite%20offrir%20une%20carte%20cadeau%20%C2%AB%20Une%20semaine%20d%27essai%20%C2%BB.%0A%0AMon%20nom%20%3A%0AMon%20t%C3%A9l%C3%A9phone%20%3A%0A">Offrir une semaine d'essai</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Une tribu, un service, l'esprit tranquille</h2>
+    <p class="sub">Des vélos pensés pour la famille, les courses et les balades à plusieurs, avec tout ce qu'il faut pour rouler sans y penser.</p>
+    <div class="cards">
+      <div class="card"><h3>Pour plusieurs personnes</h3><p>Cargos, longtails et biplaces pour emmener enfants, courses et passagers.</p></div>
+      <div class="card"><h3>Tout compris</h3><p>Antivol à alarme, traceur GPS antivol anonymisé, assurance casse et vol, entretien à domicile.</p></div>
+      <div class="card"><h3>Courte ou longue durée</h3><p>De quelques jours pour les vacances à la location longue durée sur 36 mois pour les familles de la région.</p></div>
+      <div class="card"><h3>Gagnez du temps</h3><p>Contrat signé en ligne, livraison avec le code hébergeur, vélo équivalent sous 48 h ouvrées en cas de panne.</p></div>
+    </div>
+    <div class="proof">Des entrepreneurs locaux, un esprit de famille.</div>
+  </section>
+</div>
+
+<div class="wrap">
+  <div class="access">
+    <p style="margin:0 0 12px">Vous faites partie des testeurs ?</p>
+    <button class="btn btn-alt" id="open" type="button" aria-expanded="false" aria-controls="form">Accès testeurs</button>
+    <form id="form" autocomplete="off">
+      <label for="code">Saisissez votre code d'accès</label>
+      <div class="row">
+        <input id="code" name="code" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="VOTRE CODE">
+        <button class="btn btn-main" type="submit">Entrer</button>
+      </div>
+      <p id="msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="slogan">Bike Tribu · Le vélo, tout simplement.</div>
+    <div>1 rue des Tamaris, 40530 Labenne</div>
+    <div><a href="mailto:contact@biketribu.com">contact@biketribu.com</a> · <a href="tel:+33601046746">06 01 04 67 46</a></div>
+    <div>Suivez-nous sur <a href="https://www.instagram.com/bike.tribu" rel="noopener">Instagram @bike.tribu</a></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var open=document.getElementById('open'), form=document.getElementById('form'),
+      code=document.getElementById('code'), msg=document.getElementById('msg');
+  var next=new URLSearchParams(location.search).get('next')||'/';
+  if(next.charAt(0)!=='/'||next.indexOf('//')===0||next.indexOf('/bientot')===0) next='/';
+  open.addEventListener('click',function(){
+    var o=form.classList.toggle('open'); open.setAttribute('aria-expanded',o);
+    if(o) setTimeout(function(){code.focus()},50);
+  });
+  // arrivée depuis une page protégée : on ouvre directement le champ code
+  if(new URLSearchParams(location.search).has('next')){ form.classList.add('open'); open.setAttribute('aria-expanded','true'); }
+  form.addEventListener('submit',function(e){
+    e.preventDefault(); msg.className=''; msg.textContent='Vérification…';
+    if(!window.btGate){ msg.className='err'; msg.textContent='Service momentanément indisponible.'; return; }
+    window.btGate.check(code.value).then(function(ok){
+      if(ok){ window.btGate.grant(); msg.textContent='Bienvenue dans la tribu !'; location.href=next; }
+      else { msg.className='err'; msg.textContent='Code incorrect. Vérifiez et réessayez.'; code.select(); }
+    }).catch(function(){ msg.className='err'; msg.textContent='Vérification impossible sur ce navigateur.'; });
+  });
+})();
+</script>
+</body>
+</html>
