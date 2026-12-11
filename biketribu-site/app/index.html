@@ -434,7 +434,7 @@ table.stk tr.off td{opacity:.6}
   body{padding-left:252px}
   .tabbar{top:16px;bottom:16px!important;left:16px!important;right:auto!important;transform:none!important;width:220px!important;
     flex-direction:column;justify-content:flex-start;gap:6px;padding:92px 12px 12px!important;border-radius:28px}
-  .tabbar::before{content:"";position:absolute;top:18px;left:50%;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;
+  .btsitelogo{display:block!important;position:fixed;z-index:21;top:34px;left:95px;width:62px;height:62px;border-radius:50%;
     background:#fff url("icons/icon-192.png") center/86% no-repeat}
   .tabbar button{flex:0 0 auto!important;flex-direction:row!important;justify-content:flex-start!important;gap:12px!important;
     min-height:50px!important;padding:0 16px!important;font-size:.95rem!important;white-space:nowrap}
@@ -448,7 +448,14 @@ table.stk tr.off td{opacity:.6}
   .top.lite .logoimg{display:none}
   .bkgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
-@media (min-width:1100px) and (max-height:760px){.tabbar{padding-top:16px!important}.tabbar::before{display:none}}
+@media (min-width:1100px) and (max-height:760px){.tabbar{padding-top:16px!important}.btsitelogo{display:none!important}}
+/* SOS en fenêtre centrée sur grand écran */
+@media (min-width:900px){
+  .sos-over{inset:auto!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%);width:600px;max-width:calc(100vw - 48px)!important;
+    height:auto;max-height:calc(100vh - 64px);overflow:auto;border-radius:24px;margin:0!important;box-shadow:0 0 0 100vmax rgba(26,17,18,.55),0 24px 60px rgba(0,0,0,.45)}
+}
+.btsitelogo{display:none}
+img.logoimg,img.homelogo{cursor:pointer}
 </style>
 </head>
 <body>
@@ -4265,6 +4272,8 @@ if(location.hash)setTimeout(applyHash,0);
     else if((m=h.match(/^annule-(.+)$/))){history.replaceState(null,'',location.pathname);back('annule',decodeURIComponent(m[1]))}
     else if(h==='equipe'){history.replaceState(null,'',location.pathname);ready().then(team)}
   }
+  const sl=document.createElement('a');sl.className='btsitelogo';sl.href='/';sl.title='Site Bike Tribu';sl.setAttribute('aria-label','Retour au site Bike Tribu');document.body.appendChild(sl);
+  document.addEventListener('click',ev=>{const t=ev.target;if(t&&t.matches&&t.matches('img.logoimg,img.homelogo')){ev.preventDefault();ev.stopPropagation();location.href='/'}},true);
   route();window.addEventListener('hashchange',route);
   if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
