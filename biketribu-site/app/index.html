@@ -2480,18 +2480,21 @@ function demoData(){
 }
 
 /* ========== Stockage : base partagée (db) ou mode démo local ========== */
-const Store={mode:'local',sb:null,uid:'',isAdmin:false,canWrite:false,anon:true,email:'',listeners:{},loaders:{},timers:{},mem:{},chan:null,
+const Store={mode:'init',sb:null,uid:'',isAdmin:false,canWrite:false,anon:true,email:'',listeners:{},loaders:{},timers:{},mem:{},chan:null,
   async init(){
     const C=window.BT_WEB;
     try{
       if(!C||!window.supabase)throw new Error('config');
-      this.sb=supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'bt-app-auth'}});
-      let {data:{session}}=await this.sb.auth.getSession();
-      if(!session){const r=await this.sb.auth.signInAnonymously();session=r.data&&r.data.session;if(r.error)console.warn('auth',r.error.message)}
+      const T=(p,ms,what)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('délai '+what)),ms))]);
+      // lock neutre : évite le blocage du verrou d'onglets de supabase-js (page figée sans appel au serveur)
+      this.sb=supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'bt-app-auth',lock:async(n,t,fn)=>await fn()}});
+      let session=null;
+      try{({data:{session}}=await T(this.sb.auth.getSession(),6000,'session'))}catch(e){console.warn(e);try{localStorage.removeItem('bt-app-auth')}catch(_){}}
+      if(!session){const r=await T(this.sb.auth.signInAnonymously(),10000,'connexion');session=r.data&&r.data.session;if(r.error)console.warn('auth',r.error.message)}
       this.mode='db';
       if(session){
         this.uid=session.user.id;this.canWrite=true;this.anon=!!session.user.is_anonymous;this.email=session.user.email||'';
-        if(!this.anon){const a=await this.sb.rpc('is_admin');this.isAdmin=a.data===true}
+        if(!this.anon){try{const a=await T(this.sb.rpc('is_admin'),8000,'droits');this.isAdmin=a.data===true}catch(e){console.warn(e)}}
       }else{this.uid='visiteur';this.canWrite=false}
     }catch(e){console.warn('Store',e);this.mode='offline';this.isAdmin=false;this.canWrite=false;S.dbError='serveur injoignable'}
   },
