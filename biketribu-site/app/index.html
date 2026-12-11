@@ -428,6 +428,27 @@ table.stk tr.off td{opacity:.6}
 .brand .sos-f{color:#26334A}.brand .sos-f input,.brand .sos-f select,.brand .sos-f textarea{border:1.5px solid #F0D9C8}
 .brand .sos-map{border-color:#F0D9C8}
 .cathub img.pic{mix-blend-mode:normal;width:132px;height:112px;object-fit:cover;border-radius:18px;margin:0 -6px 0 0;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+
+/* ===== Version ordinateur (écran large) : barre latérale et contenu élargi ===== */
+@media (min-width:1100px){
+  body{padding-left:252px}
+  .tabbar{top:16px;bottom:16px!important;left:16px!important;right:auto!important;transform:none!important;width:220px!important;
+    flex-direction:column;justify-content:flex-start;gap:6px;padding:92px 12px 12px!important;border-radius:28px}
+  .tabbar::before{content:"";position:absolute;top:18px;left:50%;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;
+    background:#fff url("icons/icon-192.png") center/86% no-repeat}
+  .tabbar button{flex:0 0 auto!important;flex-direction:row!important;justify-content:flex-start!important;gap:12px!important;
+    min-height:50px!important;padding:0 16px!important;font-size:.95rem!important;white-space:nowrap}
+  .tabbar button svg{width:22px;height:22px;flex:none}
+  .tabbar .badge{position:static!important;margin-left:auto!important}
+  .bar{left:calc(50% + 126px)!important;bottom:24px!important}
+  .client{max-width:1040px!important;padding:24px 32px 56px!important}
+  .client.home{max-width:860px!important}
+  .sos-fab{right:28px;bottom:28px}
+  .top.lite{max-width:1040px!important;padding:20px 32px 4px!important}
+  .top.lite .logoimg{display:none}
+  .bkgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (min-width:1100px) and (max-height:760px){.tabbar{padding-top:16px!important}.tabbar::before{display:none}}
 </style>
 </head>
 <body>
