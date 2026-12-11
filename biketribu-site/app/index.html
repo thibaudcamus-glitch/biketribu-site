@@ -2646,7 +2646,7 @@ function compatFor(p,offered){
   const near=['tarran-t1-pro','gorille-cargorille','gorille-bambino'].map(id=>offered.find(m=>m.id===id)).filter(Boolean).slice(0,2);
   return{kind:'none',q,ok:near}
 }
-function promoFits(p,type){return p&&(type==='lld'?p.kind==='eurMonthly':(p.kind==='pct'||p.kind==='eur'))}
+function promoFits(p,type){return p&&type!=='essai'&&(type==='lld'?p.kind==='eurMonthly':(p.kind==='pct'||p.kind==='eur'))}
 function findPromo(code){
   code=(code||'').trim().toUpperCase();if(!code)return null;
   return S.d.promos.find(p=>p.active!==false&&String(p.code).toUpperCase()===code)||null;
@@ -3032,7 +3032,7 @@ function step1(){
   ${f.type==='weekend'||f.type==='semaine'?`<label class="f">Jours supplémentaires (${eur(s.extraDay)} TTC par jour, ${eur(s.extraDayHigh)} TTC en juillet et août)<select id="extra" data-bind="flow.extraDays" data-num="1" data-after="dateChanged">${[0,1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${extra===n?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
   ${partyBox()}
   ${cmpBox}
-  ${codeBox()}
+  ${f.type==='essai'?'':codeBox()}
   ${err?`<div class="err">${esc(err)}</div>`:okDate?`<div class="muted">Du ${esc(fdate(f.from))} au ${esc(fdate(addDays(to,-1)))}${f.type==='lld'?' (36 mois)':''}</div>`:''}
   <div class="stack">${models.length?models.map(m=>modelCard(m,okDate,to)).join(''):cmp?'':`<div class="card muted">Aucun vélo n'est proposé pour cette formule pour le moment.</div>`}</div>`;
 }
@@ -3112,10 +3112,10 @@ function step2(){
     <label class="f">Créneau<select id="slot" data-bind="flow.delivery.slot"><option value="">À choisir</option>${s.deliverySlots.map(c=>`<option ${d.slot===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
     <label class="f">Précisions pour Bike Tribu<textarea id="dnotes" rows="2" data-bind="flow.delivery.notes">${esc(d.notes)}</textarea></label>`:''}
   </div>
-  <div class="card stack"><h3>Code de réduction</h3>
+  ${f.type==='essai'?'':`<div class="card stack"><h3>Code de réduction</h3>
    <div class="row"><input class="inp grow" id="promo" placeholder="${f.type==='lld'?'Votre code':'Code de votre hôte'}" value="${esc(f.promoCode)}" data-bind="flow.promoCode" autocapitalize="characters">
    <button class="btn ghost" data-act="applyPromo">Appliquer</button></div>${promoMsg}
-  </div>
+  </div>`}
   ${recap(q,m)}
   ${f.err?`<div class="err">${esc(f.err)}</div>`:''}
   <div class="row"><button class="btn ghost" data-act="back">Retour</button><div class="grow"></div><button class="btn accent" data-act="toStep3">Continuer</button></div>`;
