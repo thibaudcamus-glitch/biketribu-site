@@ -4249,10 +4249,20 @@ function aInc(){
 }
 ACT.incStatus=(d,el)=>{const doc=(S.d.incidents||[]).find(x=>x.id===d.u);if(!doc)return;const items=doc.items.map(i=>i.id===d.i?{...i,status:el.value}:i);guard(()=>Store.set('incidents',d.u,{items}))};
 
-/* Liens directs depuis le site biketribu.com : #accueil, #catalogue, #courte-duree, #tribu, #essai, #employeurs, #sos */
-const HASH_ROUTES={accueil:{t:'home'},catalogue:{t:'catalog'},employeurs:{t:'emp'},'courte-duree':{b:'jours'},tribu:{b:'lld'},'t1-pro':{b:'lld',m:'tarran-t1-pro'},essai:{b:'essai'},sos:{sos:1}};
+/* Liens directs depuis le site biketribu.com : #accueil, #catalogue, #longue-duree, #configurer-<vélo>, #courte-duree, #tribu, #essai, #employeurs, #sos */
+const HASH_ROUTES={accueil:{t:'home'},catalogue:{t:'catalog'},'longue-duree':{t:'catalog',cat:'lld'},employeurs:{t:'emp'},'courte-duree':{b:'jours'},tribu:{b:'lld'},'t1-pro':{b:'lld',m:'tarran-t1-pro'},essai:{b:'essai'},sos:{sos:1}};
 function applyHash(){
   const h=decodeURIComponent((location.hash||'').slice(1)).toLowerCase(),r=HASH_ROUTES[h];
+  /* #configurer-<id du vélo> : ouvre directement la configuration longue durée de ce vélo (liens du catalogue PDF) */
+  const cm=h.match(/^configurer-([a-z0-9-]+)$/);
+  if(cm){const id=cm[1];let n=0;const go=()=>{try{
+    const m=((S.d&&S.d.catalog)||[]).find(x=>x.id===id&&x.active!==false);
+    if(!m&&n++<40){setTimeout(go,250);return}
+    S.view='client';S.modal=null;S.sos=null;if(S.flow.doneId)S.flow=newFlow();
+    const g=S.flow;g.type=curLang()!=='fr'?'jours':'lld';g.from='';g.modelId='';g.accs=[];g.equips=[];g.color='';g.err='';g.step=1;g.pref=m?id:'';
+    S.pz=false;S.ctab='book';S.pl={};
+    if(m&&g.type==='lld')ACT.pickModel({id});else{rerender();window.scrollTo(0,0)}
+  }catch(e){console.warn('lien direct',e)}};go();return}
   if(!r)return;
   try{
     S.view='client';S.modal=null;
@@ -4265,6 +4275,7 @@ function applyHash(){
       S.pz=false;S.ctab='book';S.pl={};rerender();window.scrollTo(0,0);return
     }
     ACT.ctab({t:r.t});
+    if(r.cat){S.cat=curLang()!=='fr'?'short':r.cat;rerender();window.scrollTo(0,0)}
   }catch(e){console.warn('lien direct',e)}
 }
 window.addEventListener('hashchange',applyHash);
