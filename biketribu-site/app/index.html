@@ -71,6 +71,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:.88rem;font-weight:
 .err{color:var(--bad);font-weight:700;font-size:.9rem}
 .note{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.9rem}
 a.btn{text-decoration:none;text-align:center}
+.notepin{display:flex;align-items:center;gap:10px}.notepin .mapspin{width:48px;min-height:48px}
 .mapspin{flex:none;display:flex;align-items:center;justify-content:center;width:56px;min-height:56px;align-self:center;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(47,70,104,.08)}
 table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
@@ -2462,7 +2463,7 @@ const modelRank=id=>{const i=MODEL_ORDER.indexOf(id);return i<0?99:i};
 const REMOVED_MODELS=['jean-fourche-jean-2','gorille-cadet'];
 const ac=(id,name,o)=>Object.assign({id,name,buy:null,week:null,weekend:null,lldMonthly:null,active:true},o);
 const BASE_ACCESSORIES=[
-  ac('porte-bebe','Porte-bébé + casque enfant',{week:20,weekend:8}),
+  ac('porte-bebe','Porte-bébé + casque enfant',{week:20,weekend:8,day:3,trial:0}),
   ac('cape-cap-agde','Cape de pluie vélo, Cap d\'Agde',{buy:98}),
   ac('poncho-anvers','Poncho de pluie vélo, Anvers',{buy:98}),
   ac('cape-cap-ferret','Cape de pluie enfant, Cap Ferret',{buy:76}),
@@ -2660,18 +2661,37 @@ function itemTracked(it){return it&&it.qty!=null&&it.qty!==''}
 function itemLeft(it){return itemTracked(it)?Number(it.qty)-itemUsed(it.id):Infinity}
 function equipFor(modelId){return (S.d.equip||[]).filter(e=>e.active!==false&&(e.models||[]).includes(modelId))}
 function eqPending(e){return e.monthly==null||e.monthly===''}
-function accPending(a){return !!a.pending&&[a.buy,a.lldMonthly,a.week,a.weekend].every(v=>v==null||v==='')}
+function accPending(a){return !!a.pending&&[a.buy,a.lldMonthly,a.week,a.weekend,a.day,a.trial].every(v=>v==null||v==='')}
+const accHas=v=>v!=null&&v!=='';
+function accShortPrice(a,type,from,n){
+  if(type==='essai')return ceil(a.trial||0)||0;
+  if(type==='weekend')return ceil(a.weekend||0);
+  if(type==='semaine')return ceil(a.week||0);
+  if(type!=='jours')return 0;
+  n=n||2;const D=Number(a.day),W=accHas(a.week)?Number(a.week):null,WE=accHas(a.weekend)?Number(a.weekend):null;
+  if(!accHas(a.day))return ceil((n>=7?a.week:a.weekend)||0);
+  let p;
+  if(n>=7)p=W!=null?W+(n-7)*D:n*D;
+  else{const dw=[];for(let i=0;i<n;i++)dw.push(dow(addDays(from||todayISO(),i)));
+    if(WE!=null&&dw.includes(6)&&dw.includes(0)){const cov=dw.filter(d=>d===6||d===0||d===5).length;p=WE+(n-cov)*D}else p=n*D;
+    if(W!=null)p=Math.min(p,W)}
+  return ceil(p);
+}
 function accOffered(a,type){
   if(a.active===false)return false;
   if(type==='lld')return (a.buy!=null&&a.buy!=='')||(a.lldMonthly!=null&&a.lldMonthly!=='');
   if(type==='weekend')return a.weekend!=null&&a.weekend!=='';
   if(type==='semaine')return a.week!=null&&a.week!=='';
+  if(type==='jours')return accHas(a.day)||accHas(a.weekend)||accHas(a.week);
+  if(type==='essai')return accHas(a.trial);
   return false;
 }
 function accLabel(a,type){
   if(type==='lld'&&accPending(a))return 'XX € / mois';
   if(type==='lld'){const p=[];if(a.buy!=null&&a.buy!=='')p.push(eur(a.buy)+' à l\'achat');if(a.lldMonthly!=null&&a.lldMonthly!=='')p.push(eur(a.lldMonthly)+' / mois');return '+'+p.join(' + ')}
-  return '+'+eur(type==='weekend'?a.weekend:a.week);
+  if(type==='essai'&&!Number(a.trial))return 'Offert';
+  if(type==='jours'){const f=S.flow||{};return '+'+eur(accShortPrice(a,'jours',f.from,daysOf(f)))}
+  return '+'+eur(accShortPrice(a,type));
 }
 function cautionOf(type,m){
   if(m&&m.caution!=null&&m.caution!=='')return ceil(m.caution);
@@ -2697,7 +2717,7 @@ function quote(f){
     first=ceil(s.lldDeposit)+accBuy;
   }else{
     base=type==='jours'?joursBase(m,f.from,extra):ceil(modelPrice(m,type,f.from)||0)+extra*ceil(extraRate(f.from,m))+(trialExt?ceil(trialExtPrice(m)):0);
-    accShort=accs.reduce((t,a)=>t+ceil(type==='weekend'?a.weekend:type==='semaine'?a.week:type==='jours'?(extra>=7?a.week:a.weekend):0),0);
+    accShort=accs.reduce((t,a)=>t+accShortPrice(a,type,f.from,extra),0);
     first=base+accShort;
   }
   const before=first+fee;
@@ -3135,7 +3155,7 @@ function step2(){
    ${accs.length?accs.map(a=>{const out=f.type==='lld'&&itemLeft(a)<=0&&!f.accs.includes(a.id);return `<label class="row"><input type="checkbox" data-act="toggleAcc" data-id="${esc(a.id)}" ${f.accs.includes(a.id)?'checked':''} ${out?'disabled':''}> <span class="grow${out?' muted':''}">${esc(a.name)}</span><b>${out?'Épuisé':esc(accLabel(a,f.type))}</b></label>`}).join(''):`<div class="muted">Le pack haute sécurité (antivol à alarme, traceur GPS antivol anonymisé (vélos électriques uniquement), assurance) est déjà inclus. Aucune option à ajouter.</div>`}
   </div>
   <div class="card stack"><h3>${f.type==='lld'?'Livraison':'Livraison ou atelier'}</h3>
-   ${f.type==='lld'?'':!delivOk?`<div class="note">La livraison à domicile est proposée à partir de 7 jours de location. Pour une durée plus courte, le retrait se fait à l'atelier de Labenne.</div><div class="seg"><button data-act="setDeliv" data-m="atelier" aria-pressed="true"><b>À l'atelier de Labenne</b><span class="muted">Retrait sur place</span></button><a class="mapspin" href="https://maps.google.com/?cid=17382419453171848878" target="_blank" rel="noopener" aria-label="Voir l'atelier de Labenne sur Google Maps" title="Voir l'atelier sur Google Maps"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#A50E0E"/></svg></a></div>`:`<div class="seg"><button data-act="setDeliv" data-m="domicile" aria-pressed="${d.mode==='domicile'}"><b>À mon adresse</b><span class="muted">${s.deliveryFee?eur(s.deliveryFee):'Sans frais'}</span></button>
+   ${f.type==='lld'?'':!delivOk?`<div class="note notepin"><span class="grow">La livraison à domicile est proposée à partir de 7 jours de location. Pour une durée plus courte, le retrait se fait à l'atelier de Labenne.</span><a class="mapspin" href="https://maps.google.com/?cid=17382419453171848878" target="_blank" rel="noopener" aria-label="Voir l'atelier de Labenne sur Google Maps" title="Voir l'atelier sur Google Maps"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#A50E0E"/></svg></a></div><div class="seg"><button data-act="setDeliv" data-m="atelier" aria-pressed="true"><b>À l'atelier de Labenne</b><span class="muted">Retrait sur place</span></button></div>`:`<div class="seg"><button data-act="setDeliv" data-m="domicile" aria-pressed="${d.mode==='domicile'}"><b>À mon adresse</b><span class="muted">${s.deliveryFee?eur(s.deliveryFee):'Sans frais'}</span></button>
    <button data-act="setDeliv" data-m="atelier" aria-pressed="${d.mode==='atelier'}"><b>À l'atelier de Labenne</b><span class="muted">Retrait sur place</span></button><a class="mapspin" href="https://maps.google.com/?cid=17382419453171848878" target="_blank" rel="noopener" aria-label="Voir l'atelier de Labenne sur Google Maps" title="Voir l'atelier sur Google Maps"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#A50E0E"/></svg></a></div>`}
    ${d.mode==='domicile'?`<div class="muted">${esc(domTitle)}</div><label class="f">Adresse<input id="addr" data-bind="flow.delivery.address" value="${esc(d.address)}" autocomplete="street-address"></label>
     <div class="row"><label class="f" style="width:110px">Code postal<input id="zip" inputmode="numeric" data-bind="flow.delivery.zip" value="${esc(d.zip)}" autocomplete="postal-code"></label>
@@ -3168,7 +3188,7 @@ function recap(q,m){
     else lines.push([m.name,eur(ceil(modelPrice(m,f.type,f.from)))]);
     if(q.extra&&f.type!=='jours')lines.push([q.extra+' jour(s) supplémentaire(s)','+'+eur(q.extra*ceil(extraRate(f.from,m)))]);
     if(q.trialExt)lines.push(['Prolongation avec le week-end','+'+eur(ceil(trialExtPrice(m)))]);
-    q.accs.forEach(a=>lines.push([a.name,'+'+eur(f.type==='weekend'||(f.type==='jours'&&q.extra<7)?a.weekend:a.week)]));
+    q.accs.forEach(a=>{const v=accShortPrice(a,f.type,f.from,q.extra);lines.push([a.name,v?'+'+eur(v):'Offert'])});
   }
   if(q.fee)lines.push(['Livraison à domicile','+'+eur(q.fee)]);
   if(q.disc)lines.push(['Code '+q.promo.code,'−'+eur(q.disc)]);
@@ -3524,7 +3544,7 @@ function aCatalog(){
   return `<h2>Catalogue et codes</h2>
   <div class="card stack"><div class="row"><h3 class="grow">Modèles</h3><button class="btn small" data-act="editModel">Ajouter un modèle</button></div><div class="scroll"><table><tr><th>Modèle</th><th>Loyer 36 mois / mois</th><th>Location courte et essai</th><th>Actif</th><th></th></tr>${S.d.catalog.map(m=>`<tr><td>${esc(m.name)}</td><td>${na(m.lld)}</td><td>${m.short?'oui':'non'}</td><td>${m.active!==false?'oui':'non'}</td><td><button class="btn small ghost" data-act="editModel" data-id="${esc(m.id)}">Modifier</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">Aucun modèle.</td></tr>'}</table></div>
    <div class="muted">Les tarifs de la location courte (week-end, semaine, semaine d'essai, jour supplémentaire) sont communs : ils se règlent dans Réglages.</div></div>
-  <div class="card stack"><div class="row"><h3 class="grow">Accessoires et équipements</h3><button class="btn small" data-act="editAcc">Ajouter</button></div><div class="scroll"><table><tr><th>Nom</th><th>Achat (36 mois)</th><th>Par mois (36 mois)</th><th>Week-end</th><th>Semaine</th><th>Actif</th><th></th></tr>${S.d.accessories.map(a=>`<tr><td>${esc(a.name)}</td><td>${na(a.buy)}</td><td>${na(a.lldMonthly)}</td><td>${na(a.weekend)}</td><td>${na(a.week)}</td><td>${a.active!==false?'oui':'non'}</td><td><button class="btn small ghost" data-act="editAcc" data-id="${esc(a.id)}">Modifier</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">Aucun accessoire.</td></tr>'}</table></div></div>
+  <div class="card stack"><div class="row"><h3 class="grow">Accessoires et équipements</h3><button class="btn small" data-act="editAcc">Ajouter</button></div><div class="scroll"><table><tr><th>Nom</th><th>Achat (36 mois)</th><th>Par mois (36 mois)</th><th>Jour</th><th>Week-end</th><th>Semaine</th><th>Essai</th><th>Actif</th><th></th></tr>${S.d.accessories.map(a=>`<tr><td>${esc(a.name)}</td><td>${na(a.buy)}</td><td>${na(a.lldMonthly)}</td><td>${na(a.day)}</td><td>${na(a.weekend)}</td><td>${na(a.week)}</td><td>${accHas(a.trial)?(Number(a.trial)?eur(a.trial):'offert'):'–'}</td><td>${a.active!==false?'oui':'non'}</td><td><button class="btn small ghost" data-act="editAcc" data-id="${esc(a.id)}">Modifier</button></td></tr>`).join('')||'<tr><td colspan="9" class="muted">Aucun accessoire.</td></tr>'}</table></div></div>
   <div class="card stack"><div class="row"><h3 class="grow">Codes de réduction</h3><button class="btn small" data-act="editPromo">Ajouter</button></div><div class="scroll"><table><tr><th>Code</th><th>Réduction</th><th>Hébergeur</th><th>Actif</th><th></th></tr>${S.d.promos.map(p=>`<tr><td>${esc(p.code)}</td><td>${p.kind==='pct'?esc(p.value)+' % (location courte)':p.kind==='eur'?eur(p.value)+' (location courte)':eur(p.value)+' par loyer mensuel (36 mois)'}</td><td>${p.host?esc(p.host)+' · '+esc(p.commissionPct||10)+' %':'<span class="muted">non</span>'}</td><td>${p.active!==false?'oui':'non'}</td><td><button class="btn small ghost" data-act="editPromo" data-id="${esc(p.id)}">Modifier</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">Aucun code.</td></tr>'}</table></div></div>`;
 }
 const EMP_ST={recue:'Reçue',etude:'En étude',acceptee:'Acceptée',refusee:'Refusée'};
@@ -3619,7 +3639,7 @@ function modalView(){
     ${fld('Caution spécifique (€ TTC), vide = valeur des Réglages','caution',1)}
     ${chk('Proposé en week-end, semaine et à la carte (vélo du parc de location courte)','short')}${chk('Proposé en semaine d\'essai','trial')}${chk('Proposé en semaine d\'essai','trial')}${chk('Visible par les clients','active')}`;
   else if(m.type==='equip'){const ms=S.d.catalog;inner=`<h2>${m.form.created?'Nouvel équipement':'Équipement'}</h2>${fld('Nom','name')}${fld('Prix par mois ajouté au loyer 36 mois (€ TTC)','monthly',1)}${fld('Quantité en stock (vide = non suivi)','qty',1)}<div class="muted">Vélos compatibles</div><div class="stack">${ms.map(x=>`<label class="row"><input type="checkbox" data-act="eqModel" data-id="${esc(x.id)}" ${(m.form.models||[]).includes(x.id)?'checked':''}> ${esc(x.name)}</label>`).join('')}</div>${chk('Visible par les clients','active')}`}
-  else if(m.type==='acc')inner=`<h2>Accessoire ou option</h2>${fld('Nom','name')}${fld('Quantité en stock (vide = non suivi)','qty',1)}<div class="grid2">${fld('Prix à l\'achat, 36 mois (€ TTC)','buy',1)}${fld('Prix par mois, 36 mois (€ TTC)','lldMonthly',1)}${fld('Prix par week-end (€ TTC)','weekend',1)}${fld('Prix par semaine (€ TTC)','week',1)}</div><div class="muted">Laissez vide pour ne pas proposer à cette formule.</div>${chk('Visible par les clients','active')}`;
+  else if(m.type==='acc')inner=`<h2>Accessoire ou option</h2>${fld('Nom','name')}${fld('Quantité en stock (vide = non suivi)','qty',1)}<div class="grid2">${fld('Prix à l\'achat, 36 mois (€ TTC)','buy',1)}${fld('Prix par mois, 36 mois (€ TTC)','lldMonthly',1)}${fld('Prix par jour, à la carte (€ TTC)','day',1)}${fld('Prix par week-end (€ TTC)','weekend',1)}${fld('Prix par semaine (€ TTC)','week',1)}${fld('Prix pendant l\'essai (€ TTC, 0 = offert)','trial',1)}</div><div class="muted">Laissez vide pour ne pas proposer à cette formule.</div>${chk('Visible par les clients','active')}`;
   else if(m.type==='promo')inner=`<h2>Code de réduction</h2>${fld('Code','code')}<label class="f">Type<select class="inp" data-bind="modal.form.kind"><option value="pct" ${m.form.kind==='pct'?'selected':''}>Pourcentage, location courte</option><option value="eur" ${m.form.kind==='eur'?'selected':''}>Montant, location courte</option><option value="eurMonthly" ${m.form.kind==='eurMonthly'?'selected':''}>Montant par loyer mensuel, 36 mois</option></select></label>${fld('Valeur','value',1)}
     ${fld('Hébergeur partenaire (laisser vide si le code n\'est pas lié à un hébergeur)','host')}${fld('Commission de l\'hébergeur (% du prix HT)','commissionPct',1)}${chk('Actif','active')}`;
   else if(m.type==='app')inner=appModal(m);
@@ -3784,7 +3804,7 @@ const ACT={
       const id=uid8(),ref='BT-'+todayISO().slice(2).replace(/-/g,'')+'-'+id.slice(0,3).toUpperCase();
       const text=contractText({...f,model:m},q,c,ref),tlg=legalLang(curLang()),textTr=tlg!=='fr'?contractText({...f,model:m},q,c,ref,tlg):'';
       const order={id,ref,createdAt:new Date().toISOString(),uid:Store.uid,type:f.type,modelId:m.id,modelName:m.name,color:f.type==='lld'?(f.color||''):'',from:f.from,to:q.to,lastDay:f.type==='lld'?'':addDays(q.to,-1),monthly:q.monthly,
-        accessories:q.accs.map(a=>({id:a.id,name:a.name,buy:a.buy==null?null:a.buy,week:a.week==null?null:a.week,weekend:a.weekend==null?null:a.weekend,lldMonthly:a.lldMonthly==null?null:a.lldMonthly})),party:f.type!=='lld'&&f.partyOpen?{adults:f.party.adults,kids:f.party.kids.map(Number)}:null,trialExt:!!q.trialExt,equipments:q.eqs.map(e=>({id:e.id,name:e.name,monthly:ceil(e.monthly)})),extraDays:q.extra,
+        accessories:q.accs.map(a=>({id:a.id,name:a.name,buy:a.buy==null?null:a.buy,week:a.week==null?null:a.week,weekend:a.weekend==null?null:a.weekend,day:a.day==null?null:a.day,trial:a.trial==null?null:a.trial,price:accShortPrice(a,f.type,f.from,q.extra),lldMonthly:a.lldMonthly==null?null:a.lldMonthly})),party:f.type!=='lld'&&f.partyOpen?{adults:f.party.adults,kids:f.party.kids.map(Number)}:null,trialExt:!!q.trialExt,equipments:q.eqs.map(e=>({id:e.id,name:e.name,monthly:ceil(e.monthly)})),extraDays:q.extra,
         delivery:clone(f.delivery),promo:q.promo?{code:q.promo.code,kind:q.promo.kind,value:q.promo.value}:null,
         pricing:{base:q.base,fee:q.fee,disc:q.disc,total:q.total,deposit:q.deposit,balance:q.balance,caution:q.caution==null?null:q.caution},
         caution:q.cautionApplies?{amount:q.caution==null?null:q.caution,status:'à déposer',due:q.balanceDue,retained:0}:null,
@@ -3856,7 +3876,7 @@ const ACT={
   delUnit(d){guard(()=>Store.del('stock',d.id))},
   /* --- admin : catalogue --- */
   editModel(d){const m=S.d.catalog.find(x=>x.id===d.id);S.modal={type:'model',form:m?clone(m):{name:'',brand:'',category:'',desc:'',lld:'',short:false,active:true,created:true}};rerender()},
-  editAcc(d){const a=S.d.accessories.find(x=>x.id===d.id);S.modal={type:'acc',form:a?clone(a):{name:'',buy:'',lldMonthly:'',weekend:'',week:'',active:true,created:true}};rerender()},
+  editAcc(d){const a=S.d.accessories.find(x=>x.id===d.id);S.modal={type:'acc',form:a?clone(a):{name:'',buy:'',lldMonthly:'',weekend:'',week:'',day:'',trial:'',active:true,created:true}};rerender()},
   editEquip(d){const e=(S.d.equip||[]).find(x=>x.id===d.id);S.modal={type:'equip',form:e?clone(e):{name:'',monthly:'',qty:'',models:S.stkModel?[S.stkModel]:[],active:true,created:true}};rerender()},
   eqModel(d,el){const f=S.modal.form;f.models=f.models||[];const i=f.models.indexOf(d.id);if(el.checked&&i<0)f.models.push(d.id);if(!el.checked&&i>=0)f.models.splice(i,1)},
   stkTab(d){S.stk=d.k;rerender()},
@@ -3877,7 +3897,7 @@ const ACT={
       const id=f.id||'e'+uid8();f.monthly=Number(f.monthly);f.qty=n(f.qty);delete f.created;delete f.id;await Store.set('equip',id,f);
     }else if(m.type==='acc'){
       if(!f.name.trim()){m.err='Indiquez un nom.';return rerender()}
-      const id=f.id||'a'+uid8();['buy','lldMonthly','weekend','week','qty'].forEach(k=>f[k]=n(f[k]));if(['buy','lldMonthly','weekend','week'].some(k=>f[k]!=null))delete f.pending;delete f.short;delete f.created;delete f.id;await Store.set('accessories',id,f);
+      const id=f.id||'a'+uid8();['buy','lldMonthly','weekend','week','day','trial','qty'].forEach(k=>f[k]=n(f[k]));if(['buy','lldMonthly','weekend','week','day','trial'].some(k=>f[k]!=null))delete f.pending;delete f.short;delete f.created;delete f.id;await Store.set('accessories',id,f);
     }else{
       const code=String(f.code||'').trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');
       if(!code||f.value===''||isNaN(Number(f.value))){m.err='Indiquez un code (lettres et chiffres) et une valeur.';return rerender()}
