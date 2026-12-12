@@ -2886,14 +2886,14 @@ function catalogView(){
   if(S.cat==='lld'){
     const ms=catModels(m=>m.lld!=null&&m.lld!=='');
     return `<div class="stack">${back}<h2>Longue durée 36 mois</h2>
+    <button class="btn accent" data-act="catBook" data-t="lld">Configurer votre vélo</button>
     <div class="note">Un seul loyer pour le vélo, l'antivol à alarme, la traceur GPS antivol anonymisé (vélos électriques uniquement), l'assurance et l'entretien à domicile. Apport initial de ${eur(s.lldDeposit)} TTC à la commande, déjà déduit des loyers affichés. Prix TTC par mois.</div>
     <div class="card stack trialcta"><div class="row"><span class="ico-wrap">${ico('star',24)}</span><div class="grow"><h3>Pas encore sûr ?</h3><div class="muted">Essayez d'abord une semaine, du lundi au vendredi, à partir de ${eur(s.trialPrice)} TTC, remboursés sur vos loyers si vous rejoignez la tribu.</div></div></div>
      <button class="btn accent" data-act="catOpen" data-c="essai">Voir la semaine d'essai</button></div>
     <div class="card stack helpcta" data-notr><h3>Je ne sais pas lequel choisir, aidez-moi</h3><div class="muted">Selon qui monte sur le vélo (adultes, enfants, bébé), certains modèles conviennent mieux que d'autres. Le tableau vous montre en un coup d'œil lesquels.</div>
      <button class="btn" data-act="catOpen" data-c="compat">Voir le tableau des compatibilités</button></div>
     <div class="card stack"><h3>Offre détaillée</h3><div class="muted">Tous les vélos, équipements et tarifs de la location longue durée, dans notre catalogue complet.</div>
-     <a class="btn" href="https://drive.google.com/file/d/10LcLi3P3M38gbQc3Z50VDmJ-OVvQfGo2/view" target="_blank" rel="noopener">Voir le catalogue détaillé</a></div>
-    <button class="btn accent" data-act="catBook" data-t="lld">Configurer votre vélo</button></div>`;
+     <a class="btn" href="https://drive.google.com/file/d/10LcLi3P3M38gbQc3Z50VDmJ-OVvQfGo2/view" target="_blank" rel="noopener">Voir le catalogue détaillé</a></div></div>`;
   }
   if(S.cat==='short'){
     const ms=catModels(m=>m.short),dp=s.dayPrice!=null&&s.dayPrice!==''?eur(s.dayPrice)+' par jour':'XX € par jour';
