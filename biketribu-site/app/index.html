@@ -2653,7 +2653,7 @@ function compatFor(p,offered){
   const near=['tarran-t1-pro','gorille-cargorille','gorille-bambino'].map(id=>offered.find(m=>m.id===id)).filter(Boolean).slice(0,2);
   return{kind:'none',q,ok:near}
 }
-function promoFits(p,type){return p&&type!=='essai'&&(type==='lld'?p.kind==='eurMonthly':(p.kind==='pct'||p.kind==='eur'))}
+function promoFits(p,type){return p&&type!=='essai'&&type!=='lld'&&(type==='lld'?p.kind==='eurMonthly':(p.kind==='pct'||p.kind==='eur'))}
 function findPromo(code){
   code=(code||'').trim().toUpperCase();if(!code)return null;
   return S.d.promos.find(p=>p.active!==false&&String(p.code).toUpperCase()===code)||null;
@@ -3067,7 +3067,7 @@ function step1(){
   ${f.type==='weekend'||f.type==='semaine'?`<label class="f">Jours supplémentaires (${eur(s.extraDay)} TTC par jour, ${eur(s.extraDayHigh)} TTC en juillet et août)<select id="extra" data-bind="flow.extraDays" data-num="1" data-after="dateChanged">${[0,1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${extra===n?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
   ${partyBox()}
   ${cmpBox}
-  ${f.type==='essai'?'':codeBox()}
+  ${f.type==='essai'||f.type==='lld'?'':codeBox()}
   ${err?`<div class="err">${esc(err)}</div>`:okDate?`<div class="muted">Du ${esc(fdate(f.from))} au ${esc(fdate(addDays(to,-1)))}${f.type==='lld'?' (36 mois)':''}</div>`:''}
   <div class="stack">${models.length?models.map(m=>modelCard(m,okDate,to)).join(''):cmp?'':`<div class="card muted">Aucun vélo n'est proposé pour cette formule pour le moment.</div>`}</div>`;
 }
@@ -3116,7 +3116,6 @@ function stepFmLld(){
   ${dErr?`<div class="err">${esc(dErr)}</div>`:f.from?`<div class="muted">À partir du ${esc(fdate(f.from))}, pour 36 mois</div>`:''}
   ${partyBox()}
   ${cmpBox}
-  ${codeBox()}
   ${f.err?`<div class="err">${esc(f.err)}</div>`:''}
   <div class="row"><button class="btn ghost" data-act="back">Retour</button><div class="grow"></div><button class="btn accent" data-act="lldFmNext">Continuer</button></div>`;
 }
@@ -3149,6 +3148,7 @@ function step2(){
   const accs=S.d.accessories.filter(a=>accOffered(a,f.type));
   const q=quote({...f,model:m});
   const d=f.delivery;
+  if(f.type==='lld')d.mode='domicile';
   const delivOk=deliveryOk(f);if(!delivOk)d.mode='atelier';
   const domTitle=f.type==='lld'?'Livraison à domicile':'Mise à disposition à votre adresse';
   const promoMsg=f.promoCode?(!q.promo?(findPromo(f.promoCode)?`<div class="err">Ce code ne s'applique pas à cette formule.</div>`:`<div class="err">Ce code n'existe pas ou n'est plus valable.</div>`):`<div class="chip ok">Code ${esc(q.promo.code)} appliqué</div>`):'';
@@ -3159,8 +3159,8 @@ function step2(){
    ${f.type==='lld'?`<div class="muted">Réglées une seule fois avec votre apport initial. Elles ne changent pas votre loyer.</div>`:''}
    ${accs.length?accs.map(a=>{const out=f.type==='lld'&&itemLeft(a)<=0&&!f.accs.includes(a.id);return `<label class="row"><input type="checkbox" data-act="toggleAcc" data-id="${esc(a.id)}" ${f.accs.includes(a.id)?'checked':''} ${out?'disabled':''}> ${accImg(a)}<span class="grow${out?' muted':''}">${esc(a.name)}</span><b>${out?'Épuisé':esc(accLabel(a,f.type))}</b></label>`}).join(''):`<div class="muted">Le pack haute sécurité (antivol à alarme, traceur GPS antivol anonymisé (vélos électriques uniquement), assurance) est déjà inclus. Aucune option à ajouter.</div>`}
   </div>
-  <div class="card stack"><h3>Livraison ou atelier</h3>
-   ${!delivOk?`<div class="note">La livraison à domicile est proposée à partir de 7 jours de location. Pour une durée plus courte, le retrait se fait à l'atelier de Labenne.</div><div class="seg seg2"><button data-act="setDeliv" data-m="atelier" aria-pressed="true"><b>À l'atelier de Labenne</b><span class="muted">Retrait sur place</span><span class="mapsin" data-act="openMaps" role="link" tabindex="0" aria-label="Voir l'atelier de Labenne sur Google Maps" title="Voir l'atelier sur Google Maps"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#A50E0E"/></svg></span></button></div>`:`<div class="note">${f.type==='jours'&&daysOf(f)<7?'Nous livrons votre vélo à votre adresse ou à votre hébergement, selon la disponibilité de nos équipes : nous vous confirmons le créneau. Vous pouvez aussi venir le chercher à l\'atelier de Labenne.':'Nous livrons votre vélo à votre adresse. Si vous préférez, venez le chercher à l\'atelier de Labenne.'}</div><div class="seg seg2"><button data-act="setDeliv" data-m="domicile" aria-pressed="${d.mode==='domicile'}"><b>${f.type==='lld'?'À domicile':'À mon adresse'}</b><span class="muted">${s.deliveryFee?eur(s.deliveryFee):'Sans frais'}</span></button>
+  <div class="card stack"><h3>${f.type==='lld'?'Livraison':'Livraison ou atelier'}</h3>
+   ${f.type==='lld'?`<div class="note">Votre vélo est livré à domicile, sans frais, à la date convenue.</div>`:!delivOk?`<div class="note">La livraison à domicile est proposée à partir de 7 jours de location. Pour une durée plus courte, le retrait se fait à l'atelier de Labenne.</div><div class="seg seg2"><button data-act="setDeliv" data-m="atelier" aria-pressed="true"><b>À l'atelier de Labenne</b><span class="muted">Retrait sur place</span><span class="mapsin" data-act="openMaps" role="link" tabindex="0" aria-label="Voir l'atelier de Labenne sur Google Maps" title="Voir l'atelier sur Google Maps"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#A50E0E"/></svg></span></button></div>`:`<div class="note">${f.type==='jours'&&daysOf(f)<7?'Nous livrons votre vélo à votre adresse ou à votre hébergement, selon la disponibilité de nos équipes : nous vous confirmons le créneau. Vous pouvez aussi venir le chercher à l\'atelier de Labenne.':'Nous livrons votre vélo à votre adresse. Si vous préférez, venez le chercher à l\'atelier de Labenne.'}</div><div class="seg seg2"><button data-act="setDeliv" data-m="domicile" aria-pressed="${d.mode==='domicile'}"><b>${f.type==='lld'?'À domicile':'À mon adresse'}</b><span class="muted">${s.deliveryFee?eur(s.deliveryFee):'Sans frais'}</span></button>
    <button data-act="setDeliv" data-m="atelier" aria-pressed="${d.mode==='atelier'}"><b>À l'atelier de Labenne</b><span class="muted">Retrait sur place</span><span class="mapsin" data-act="openMaps" role="link" tabindex="0" aria-label="Voir l'atelier de Labenne sur Google Maps" title="Voir l'atelier sur Google Maps"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#A50E0E"/></svg></span></button></div>`}
    ${d.mode==='domicile'?`<div class="muted">${esc(domTitle)}</div><label class="f">Adresse<input id="addr" data-bind="flow.delivery.address" value="${esc(d.address)}" autocomplete="street-address"></label>
     <div class="row"><label class="f" style="width:110px">Code postal<input id="zip" inputmode="numeric" data-bind="flow.delivery.zip" value="${esc(d.zip)}" autocomplete="postal-code"></label>
@@ -3169,7 +3169,7 @@ function step2(){
     <label class="f">Créneau<select id="slot" data-bind="flow.delivery.slot"><option value="">À choisir</option>${s.deliverySlots.map(c=>`<option ${d.slot===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
     <label class="f">Précisions pour Bike Tribu<textarea id="dnotes" rows="2" data-bind="flow.delivery.notes">${esc(d.notes)}</textarea></label>`:''}
   </div>
-  ${f.type==='essai'?'':`<div class="card stack"><h3>Code de réduction</h3>
+  ${f.type==='essai'||f.type==='lld'?'':`<div class="card stack"><h3>Code de réduction</h3>
    <div class="row"><input class="inp grow" id="promo" placeholder="${f.type==='lld'?'Votre code':'Code de votre hôte'}" value="${esc(f.promoCode)}" data-bind="flow.promoCode" autocapitalize="characters">
    <button class="btn ghost" data-act="applyPromo">Appliquer</button></div>${promoMsg}
   </div>`}
@@ -3765,14 +3765,13 @@ const ACT={
     else e=dateRule('lld',f.from,f.days)||'';
     if(!e&&k.some(a=>a===''||a==null||isNaN(Number(a))||Number(a)<0||Number(a)>17))e='Indiquez l\'âge de chaque enfant (de 0 à 17 ans).';
     if(!e&&m){const c=compatFor(f.party,[m]);if(c&&c.kind==='none')e='Ce vélo n\'est pas adapté à la configuration indiquée. Changez de vélo ou contactez-nous.'}
-    if(!e&&f.promoCode&&!findPromo(f.promoCode))e='Le code n\'est pas valable. Corrigez-le ou videz le champ.';
     if(e){f.err=e;return rerender()}
     f.err='';f.fm=false;rerender();window.scrollTo(0,0);
   },
   toStep3(){
     const f=S.flow,d=f.delivery;
     if(d.mode==='domicile'&&(!d.address.trim()||!/^\d{5}$/.test(d.zip.trim())||!d.city.trim())){f.err='Indiquez l\'adresse de livraison, un code postal à 5 chiffres et la commune.';return rerender()}
-    if(f.promoCode&&!findPromo(f.promoCode)){f.err='Le code de réduction n\'est pas valable. Corrigez-le ou videz le champ.';return rerender()}
+    if(f.type!=='lld'&&f.type!=='essai'&&f.promoCode&&!findPromo(f.promoCode)){f.err='Le code de réduction n\'est pas valable. Corrigez-le ou videz le champ.';return rerender()}
     f.err='';f.step=3;rerender();window.scrollTo(0,0);
   },
   toggleAgree(d,el){S.flow.agree=el.checked},
