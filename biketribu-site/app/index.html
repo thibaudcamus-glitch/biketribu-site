@@ -2578,11 +2578,11 @@ function endDate(type,from,extra){extra=extra||0;return type==='lld'?addMonths(f
 const CONTACT={phone:'06 01 04 67 46',tel:'+33601046746',email:'contact@biketribu.com',cutoff:17};
 function parisNow(){try{const p=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return{date:g('year')+'-'+g('month')+'-'+g('day'),hour:+g('hour')}}catch(e){return{date:todayISO(),hour:new Date().getHours()}}}
 const cutoffPassed=()=>parisNow().hour>=CONTACT.cutoff;
-function minDate(type){if(type==='lld')return addDays(todayISO(),settings().lldLeadDays);const n=parisNow();return addDays(n.date,cutoffPassed()?2:1)}
+function minDate(type){if(type==='lld'){const m=addMonths(todayISO(),1),d=addDays(todayISO(),+settings().lldLeadDays||0);return d>m?d:m}const n=parisNow();return addDays(n.date,cutoffPassed()?2:1)}
 function dateRule(type,from,days){
   if(!from)return 'Choisissez une date de début.';
   if(type!=='lld'&&cutoffPassed()&&from===addDays(parisNow().date,1))return 'Les réservations pour demain sont closes. Appelez Aurélie pour vérifier la disponibilité.';
-  if(from<minDate(type))return type==='lld'?'La mise à disposition se fait environ un mois après l\'apport : choisissez une date à partir du '+fdate(minDate(type))+'.':'Choisissez une date à partir de demain.';
+  if(from<minDate(type))return type==='lld'?'Le délai minimal de commande en longue durée est d\'un mois : choisissez une date à partir du '+fdate(minDate(type))+'.':'Choisissez une date à partir de demain.';
   if(type==='weekend'&&dow(from)!==5)return 'Le week-end commence un vendredi.';
   if(summerBlock(type,from,days))return type==='essai'?'La semaine d\'essai n\'est pas proposée en juillet et août. Choisissez une date en dehors de ces mois, ou la formule Semaine.':'En juillet et août, nous louons à la semaine uniquement. Choisissez la formule Semaine.';
   if(type==='jours'){
