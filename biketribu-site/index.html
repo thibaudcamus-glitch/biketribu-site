@@ -7,11 +7,13 @@ body{font-family:'DM Sans',system-ui,sans-serif;color:#26334A;background:#FFF4EB
 .cv-bg{position:absolute;inset:0;background:#FFF4EB}
 .cv-bg picture,.cv-bg img{display:block;width:100%;height:100%}
 .cv-bg img{object-fit:cover;object-position:70% 55%;opacity:.62}
+@media (min-width:761px){.cv-bg picture{position:absolute;right:0;bottom:0;height:94%;width:auto}.cv-bg img{width:auto;height:100%;max-width:none;object-fit:contain;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%),linear-gradient(180deg,transparent 0,#000 14%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 18%),linear-gradient(180deg,transparent 0,#000 14%);mask-composite:intersect}}
 .cv-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,244,235,.92) 0%,rgba(255,244,235,.7) 38%,rgba(255,244,235,0) 70%)}
 .cv-in{position:relative;z-index:1;width:100%;max-width:1240px;margin:0 auto;padding:48px 56px}
 .cv-box{max-width:560px;display:flex;flex-direction:column;gap:22px}
 .cv-logo{width:150px;height:150px;display:block;filter:drop-shadow(0 4px 10px rgba(38,51,74,.22))}
 .cv h1{margin:0;font-family:'Poppins',system-ui,sans-serif;font-weight:800;color:#2F4668;font-size:54px;line-height:1.05;letter-spacing:-.01em}
+.cv-villes{margin:-4px 0 0;font-family:'Poppins',system-ui,sans-serif;font-size:17px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#2F4668;opacity:.8}
 .cv-slogan{margin:0;font-size:22px;font-weight:500;color:#4A6A98}
 .cv-btns{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px}
 .cv-btn{text-decoration:none;font-family:'Poppins',system-ui,sans-serif;font-weight:600;font-size:18px;padding:16px 38px;border-radius:999px;border:2px solid #2F4668;transition:transform .15s ease,box-shadow .15s ease}
@@ -24,7 +26,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;color:#26334A;background:#FFF4EB
 .cv-flags svg{width:26px;height:18px}
 @media (max-width:760px){
  .cv{align-items:stretch}
- .cv-bg img{object-position:60% 30%}
+ .cv-bg img{object-position:55% 40%}
  .cv-bg::after{background:linear-gradient(180deg,rgba(255,244,235,.55) 0%,rgba(255,244,235,0) 34%,rgba(255,244,235,.35) 55%,rgba(255,244,235,.93) 78%)}
  .cv-in{padding:22px 22px calc(34px + env(safe-area-inset-bottom,0px));display:flex}
  .cv-box{max-width:none;width:100%;justify-content:space-between;gap:16px}
@@ -32,6 +34,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;color:#26334A;background:#FFF4EB
  .cv-bottom{display:flex;flex-direction:column;gap:14px}
  .cv h1{font-size:34px}
  .cv-slogan{font-size:18px}
+ .cv-villes{font-size:12.5px;letter-spacing:.04em}
  .cv-btns{flex-direction:column;gap:12px}
  .cv-btn{text-align:center;padding:15px 20px}
  .cv-flags{top:26px;right:20px;gap:6px}
@@ -51,6 +54,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;color:#26334A;background:#FFF4EB
   <img class="cv-logo" src="/img/bt-fb70daba65c8d3d15b6be7602faa06b7.png" alt="Bike Tribu">
   <div class="cv-bottom">
    <h1>Location de vélos électriques Sud&nbsp;Landes</h1>
+   <p class="cv-villes">Labenne · Capbreton · Hossegor · Seignosse</p>
    <p class="cv-slogan">Le vélo, tout simplement.</p>
    <div class="cv-btns"><a class="cv-btn p" href="/app/">Réservez</a><a class="cv-btn s" href="/accueil/">Louez</a></div>
   </div>
