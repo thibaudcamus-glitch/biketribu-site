@@ -1221,11 +1221,11 @@ const TR={
 "Miete {0}/{1} · {2} €",
 "Huur {0}/{1} · {2} €"
 ],
-"Mes vélos": [
-"My bikes",
-"Mis bicis",
-"Meine Räder",
-"Mijn fietsen"
+"Mes commandes": [
+"My orders",
+"Mis pedidos",
+"Meine Bestellungen",
+"Mijn bestellingen"
 ],
 "Mise à disposition à votre adresse": [
 "Made available at your address",
@@ -1539,11 +1539,11 @@ const TR={
 "Probewoche ansehen",
 "Bekijk de proefweek"
 ],
-"Voir mes vélos": [
-"See my bikes",
-"Ver mis bicis",
-"Meine Räder ansehen",
-"Bekijk mijn fietsen"
+"Voir mes commandes": [
+"See my orders",
+"Ver mis pedidos",
+"Meine Bestellungen ansehen",
+"Bekijk mijn bestellingen"
 ],
 "Voir mon contrat": [
 "View my contract",
@@ -1569,11 +1569,11 @@ const TR={
 "Ihr Vertrag",
 "Uw contract"
 ],
-"Votre réservation {0} est enregistrée. Un exemplaire signé du contrat est disponible dans « Mes vélos ».": [
-"Your booking {0} is confirmed. A signed copy of the contract is available in “My bikes”.",
-"Su reserva {0} está registrada. Tiene una copia firmada del contrato en «Mis bicis».",
-"Ihre Buchung {0} ist gespeichert. Eine unterschriebene Kopie des Vertrags finden Sie unter „Meine Räder“.",
-"Uw reservering {0} is geregistreerd. Een ondertekend exemplaar van het contract vindt u onder ‘Mijn fietsen’."
+"Votre réservation {0} est enregistrée. Un exemplaire signé du contrat est disponible dans « Mes commandes ».": [
+"Your booking {0} is confirmed. A signed copy of the contract is available in “My orders”.",
+"Su reserva {0} está registrada. Tiene una copia firmada del contrato en «Mis pedidos».",
+"Ihre Buchung {0} ist gespeichert. Eine unterschriebene Kopie des Vertrags finden Sie unter „Meine Bestellungen“.",
+"Uw reservering {0} is geregistreerd. Een ondertekend exemplaar van het contract vindt u onder ‘Mijn bestellingen’."
 ],
 "Votre réservation est enregistrée.": [
 "Your booking is confirmed.",
@@ -2881,7 +2881,7 @@ function homeView(){
   <nav class="spread" aria-label="Accueil">
    ${t('c-cat r','catalog','catalog','Catalogue',curLang()==='fr'?'Longue durée, courte durée, essai':'Courte durée')}
    ${t('c-book r','book','book','Réserver','En trois étapes')}
-   ${t('c-mine l','mine','bike','Mes vélos','Contrats et caution')}
+   ${t('c-mine l','mine','bike','Mes commandes','Contrats et caution')}
    ${t('c-emp r','emp','work','Employeurs','Une flotte pour vos saisonniers')}
    ${t('c-al l','notif','bell','Alertes','Entretiens et événements',n?`<span class="badge on-tile">${n}</span>`:'')}
   </nav>${bar}</section></div>`;
@@ -3005,7 +3005,7 @@ function clientView(){
   const tab=(t,l,ic,extra)=>`<button data-act="ctab" data-t="${t}" ${S.ctab===t?'aria-current="page"':''}>${ico(ic,22)}<span>${l}</span>${extra||''}</button>`;
   const pun=S.ctab==='home'?'':punch(punchKey());
   const keepFr=S.ctab==='emp'||S.ctab==='notif';
-  return `<main class="client${S.ctab==='home'?' home':''}"${keepFr?' data-notr':''}>${pun}${body}</main><nav class="tabbar" aria-label="Navigation">${tab('home','Accueil','home')}${tab('catalog','Catalogue','catalog')}${tab('book','Réserver','book')}${tab('mine','Mes vélos','bike')}${tab('emp','Employeurs','work')}${tab('notif','Alertes','bell',n?`<span class="badge">${n}</span>`:'')}</nav>`;
+  return `<main class="client${S.ctab==='home'?' home':''}"${keepFr?' data-notr':''}>${pun}${body}</main><nav class="tabbar" aria-label="Navigation">${tab('home','Accueil','home')}${tab('catalog','Catalogue','catalog')}${tab('book','Réserver','book')}${tab('mine','Mes commandes','bike')}${tab('emp','Employeurs','work')}${tab('notif','Alertes','bell',n?`<span class="badge">${n}</span>`:'')}</nav>`;
 }
 function enforceLang(){const f=S.flow;if(curLang()!=='fr'&&(f.type==='lld'||f.type==='essai')){f.type='semaine';f.pref=f.pref||'';f.from='';f.modelId='';f.accs=[];f.equips=[];f.eq=false;f.trialWe=false;f.err='';f.step=1}}
 function bookView(){
@@ -3235,11 +3235,11 @@ function doneView(){
    <p>${S.flow.payOpen?`La page de paiement sécurisée Stripe s'est ouverte dans un nouvel onglet, avec le montant de ${eur(p1.amount)} déjà rempli. Revenez ici une fois le paiement terminé.`:`Votre réservation ${esc(o.ref)} est enregistrée. Réglez ${eur(p1.amount)} sur la page sécurisée Stripe pour la confirmer.`}</p>
    <div>${stripeBtn(o,p1,true)}</div></div>`;
   return `<div class="card stack"><h2>Bienvenue dans la tribu</h2>
-   <p>${o?`Votre réservation ${esc(o.ref)} est enregistrée. Un exemplaire signé du contrat est disponible dans « Mes vélos ».`:'Votre réservation est enregistrée.'}</p>
+   <p>${o?`Votre réservation ${esc(o.ref)} est enregistrée. Un exemplaire signé du contrat est disponible dans « Mes commandes ».`:'Votre réservation est enregistrée.'}</p>
    ${unpaid?`<div class="note">Merci pour votre paiement de ${eur(p1.amount)}. Votre réservation est confirmée dès que Bike Tribu l'a reçu.</div><div class="muted">Paiement non finalisé ? ${stripeBtn(o,p1,false)}</div>`:''}
    ${p2?`<div class="note">Solde de ${eur(p2.amount)} à régler au plus tard le ${esc(fdate(p2.due))}.</div>`:o&&o.type==='lld'?`<div class="note">Votre vélo est livré à domicile environ un mois après l'apport, sous réserve de stock. Les loyers de ${eur(o.monthly)} démarrent à la mise à disposition.</div>`:''}
    ${o&&o.caution&&o.type==='lld'?`<div class="note">Garantie de ${cautionTxt(o.caution.amount)} au plus : carte bancaire enregistrée à la commande, débitée seulement sur justificatif et après information par e-mail. Aucune somme n'est bloquée.</div>`:o&&o.caution?`<div class="note">Dépôt de garantie de ${cautionTxt(o.caution.amount)} : à enregistrer par empreinte bancaire la veille ${o.type==='lld'?'de la mise à disposition':'du départ'} (non débitée). Il est libéré dans les 5 jours suivant la restitution et le contrôle du vélo.</div>`:''}
-   <div class="row"><button class="btn" data-act="ctab" data-t="mine">Voir mes vélos</button><button class="btn ghost" data-act="newFlow">Nouvelle réservation</button></div></div>`;
+   <div class="row"><button class="btn" data-act="ctab" data-t="mine">Voir mes commandes</button><button class="btn ghost" data-act="newFlow">Nouvelle réservation</button></div></div>`;
 }
 function cautionChip(c){return c.status==='libérée'?`<span class="chip ok">Libérée</span>`:c.status==='retenue'?`<span class="chip bad">Retenue ${eur(c.retained)}</span>`:c.status==='déposée'?`<span class="chip ok">Enregistrée</span>`:`<span class="chip warn">À enregistrer</span>`}
 const stripeOn=()=>!!window.BT_WEB;
@@ -3248,8 +3248,8 @@ function stripeBtn(o,p,big){return `<button class="btn ${big?'':'small '}accent"
 function payBadge(p){return p.status==='payé'?`<span class="chip ok">Payé</span>`:p.stripeAt?`<span class="chip warn">En vérification</span>`:(p.due<todayISO()?`<span class="chip bad">En retard</span>`:`<span class="chip warn">À payer</span>`)}
 function mineView(){
   const orders=myOrders().slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
-  if(!orders.length)return `<div class="card stack"><h2>Mes vélos</h2><p class="muted">Aucune réservation pour le moment.</p><button class="btn accent" data-act="ctab" data-t="book">Réserver un vélo</button></div>`;
-  return `<div class="stack"><h2>Mes vélos</h2>${orders.map(o=>{
+  if(!orders.length)return `<div class="card stack"><h2>Mes commandes</h2><p class="muted">Aucune réservation pour le moment.</p><button class="btn accent" data-act="ctab" data-t="book">Réserver un vélo</button></div>`;
+  return `<div class="stack"><h2>Mes commandes</h2>${orders.map(o=>{
     const md=maintenanceDue(o);
     return `<div class="card stack"><div class="row"><div class="grow"><h3>${esc(o.modelName)}${o.color?' · '+esc(o.color):''}</h3><div class="muted">${esc(TYPES[o.type].label)} · ${esc(o.ref)}</div></div><span class="chip ${STATUS_CLS[o.status]}">${esc(STATUS[o.status])}</span></div>
      <div>${esc(fdate(o.from))} → ${esc(fdate(addDays(o.to,-1)))}</div>
@@ -4313,7 +4313,7 @@ if(location.hash)setTimeout(applyHash,0);
       const t=await errTxt(e);
       msg(/stripe_not_configured|live_key_refused/.test(t)
         ?'<h3>Paiement en ligne bientôt disponible</h3><p>Votre réservation est bien enregistrée. Bike Tribu vous contacte pour le règlement.</p>'
-        :'<h3>Paiement non ouvert</h3><p>La page de paiement n\'a pas pu s\'ouvrir ('+esc(t)+'). Votre réservation est enregistrée : réessayez depuis « Mes vélos », ou appelez le '+CONTACT.phone+'.</p>');
+        :'<h3>Paiement non ouvert</h3><p>La page de paiement n\'a pas pu s\'ouvrir ('+esc(t)+'). Votre réservation est enregistrée : réessayez depuis « Mes commandes », ou appelez le '+CONTACT.phone+'.</p>');
     }
   };
   ACT.stripePay=d=>{btCheckout(d.o,d.p)};
@@ -4390,4 +4390,4 @@ if(location.hash)setTimeout(applyHash,0);
   route();window.addEventListener('hashchange',route);
   if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
-</script></body></html>
+</script><script src="/whatsapp.js" defer></script></body></html>
