@@ -1,15 +1,11 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
-
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
-const parisDate = () => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
+import { corsFor, markPaid } from "../_shared/common.ts";
 
 Deno.serve(async (req) => {
+  const cors = corsFor(req);
+  const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
   try {
     const key = Deno.env.get("STRIPE_SECRET_KEY") || "";
     if (!key) return json({ error: "stripe_not_configured" }, 503);
@@ -22,36 +18,18 @@ Deno.serve(async (req) => {
     if (!/^cs_[A-Za-z0-9_]+$/.test(String(sessionId || ""))) return json({ error: "bad_session" }, 400);
     const r = await fetch("https://api.stripe.com/v1/checkout/sessions/" + sessionId, { headers: { Authorization: "Bearer " + key } });
     const s = await r.json();
-    if (!r.ok) return json({ error: "stripe", message: s?.error?.message || "Stripe" }, 502);
+    if (!r.ok) { console.error("stripe", s?.error); return json({ error: "stripe", message: "Paiement introuvable." }, 502); }
     const m = s.metadata || {};
     const { data: isAdm } = await admin.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
     if (m.uid !== user.id && !isAdm) return json({ error: "forbidden" }, 403);
     if (s.payment_status !== "paid") return json({ paid: false, orderId: m.order, status: s.payment_status });
 
-    const { data: doc } = await admin.from("docs").select("data").eq("col", "bookings").eq("id", m.uid).maybeSingle();
-    if (!doc) return json({ error: "not_found" }, 404);
-    const data = doc.data;
-    let changed = false;
-    for (const o of data.orders || []) {
-      if (o.id !== m.order) continue;
-      if (s.customer) o.stripeCustomer = s.customer;
-      for (const p of o.payments || []) {
-        if (p.id !== m.payment || p.status === "payé") continue;
-        p.status = "payé";
-        p.paidOn = parisDate();
-        p.paidAmount = (s.amount_total || 0) / 100;
-        p.stripeSession = s.id;
-        p.stripePI = s.payment_intent || "";
-        delete p.simulated;
-        changed = true;
-      }
-    }
-    if (changed) {
-      const { error } = await admin.from("docs").update({ data }).eq("col", "bookings").eq("id", m.uid);
-      if (error) return json({ error: "db", message: error.message }, 500);
-    }
+    const res = await markPaid(admin, s);
+    if (res === "not_found") return json({ error: "not_found" }, 404);
+    if (res === "mismatch") return json({ error: "amount_mismatch", orderId: m.order }, 409);
     return json({ paid: true, orderId: m.order, paymentId: m.payment });
   } catch (e) {
-    return json({ error: "server", message: String((e as Error)?.message || e) }, 500);
+    console.error("confirm-payment", e);
+    return json({ error: "server", message: "Erreur serveur, réessayez dans un instant." }, 500);
   }
 });

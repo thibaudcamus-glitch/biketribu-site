@@ -1,15 +1,13 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { corsFor } from "../_shared/common.ts";
 
 const ALLOWED = ["https://www.biketribu.com/", "https://biketribu.com/", "https://thibaudcamus-glitch.github.io/"];
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
+  const cors = corsFor(req);
+  const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
   try {
     const key = Deno.env.get("STRIPE_SECRET_KEY") || "";
     if (!key) return json({ error: "stripe_not_configured" }, 503);
@@ -25,10 +23,14 @@ Deno.serve(async (req) => {
     const back = String(returnUrl || "").split("#")[0];
     if (!ALLOWED.some((a) => back.startsWith(a))) return json({ error: "bad_return_url" }, 400);
 
+    // Commande lue en base : depuis l'audit du 21/12/2026, seul le serveur (create-order) l'écrit, montants compris.
     const { data: doc } = await admin.from("docs").select("data").eq("col", "bookings").eq("id", user.id).maybeSingle();
+    // deno-lint-ignore no-explicit-any
     const order = (doc?.data?.orders || []).find((o: any) => o.id === orderId);
+    // deno-lint-ignore no-explicit-any
     const pay = order?.payments?.find((p: any) => p.id === paymentId);
     if (!pay) return json({ error: "not_found" }, 404);
+    if (order.status === "annulee") return json({ error: "cancelled" }, 409);
     if (pay.status === "payé") return json({ error: "already_paid" }, 409);
     const cents = Math.round(Number(pay.amount) * 100);
     if (!(cents >= 50)) return json({ error: "bad_amount" }, 400);
@@ -57,13 +59,14 @@ Deno.serve(async (req) => {
 
     const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",
-      headers: { Authorization: "Bearer " + key, "Content-Type": "application/x-www-form-urlencoded" },
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": `${ref}-${cents}-${Math.floor(Date.now() / 60000)}` },
       body: p,
     });
     const s = await r.json();
-    if (!r.ok) return json({ error: "stripe", message: s?.error?.message || "Stripe" }, 502);
+    if (!r.ok) { console.error("stripe", s?.error); return json({ error: "stripe", message: "Le paiement n'a pas pu être préparé." }, 502); }
     return json({ url: s.url, id: s.id });
   } catch (e) {
-    return json({ error: "server", message: String((e as Error)?.message || e) }, 500);
+    console.error("create-checkout", e);
+    return json({ error: "server", message: "Erreur serveur, réessayez dans un instant." }, 500);
   }
 });
