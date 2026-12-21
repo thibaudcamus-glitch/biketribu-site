@@ -3807,30 +3807,16 @@ const ACT={
     const payWin=null;
     S.busy=true;f.err='';rerender();
     await guard(async()=>{
-      const id=uid8(),ref='BT-'+todayISO().slice(2).replace(/-/g,'')+'-'+id.slice(0,3).toUpperCase();
-      const text=contractText({...f,model:m},q,c,ref),tlg=legalLang(curLang()),textTr=tlg!=='fr'?contractText({...f,model:m},q,c,ref,tlg):'';
-      const order={id,ref,createdAt:new Date().toISOString(),uid:Store.uid,type:f.type,modelId:m.id,modelName:m.name,color:f.type==='lld'?(f.color||''):'',from:f.from,to:q.to,lastDay:f.type==='lld'?'':addDays(q.to,-1),monthly:q.monthly,
-        accessories:q.accs.map(a=>({id:a.id,name:a.name,buy:a.buy==null?null:a.buy,week:a.week==null?null:a.week,weekend:a.weekend==null?null:a.weekend,day:a.day==null?null:a.day,trial:a.trial==null?null:a.trial,price:accShortPrice(a,f.type,f.from,q.extra),lldMonthly:a.lldMonthly==null?null:a.lldMonthly})),party:f.type!=='lld'&&f.partyOpen?{adults:f.party.adults,kids:f.party.kids.map(Number)}:null,trialExt:!!q.trialExt,equipments:q.eqs.map(e=>({id:e.id,name:e.name,monthly:ceil(e.monthly)})),extraDays:q.extra,
-        delivery:clone(f.delivery),promo:q.promo?{code:q.promo.code,kind:q.promo.kind,value:q.promo.value}:null,
-        pricing:{base:q.base,fee:q.fee,disc:q.disc,total:q.total,deposit:q.deposit,balance:q.balance,caution:q.caution==null?null:q.caution},
-        caution:q.cautionApplies?{amount:q.caution==null?null:q.caution,status:'à déposer',due:q.balanceDue,retained:0}:null,
-        payments:f.type==='lld'?[stripeOn()?{id:'p1',label:'Apport initial',amount:q.total,due:todayISO(),status:'à payer'}:{id:'p1',label:'Apport initial',amount:q.total,due:todayISO(),status:'payé',paidOn:todayISO(),simulated:true}]:
-                  [stripeOn()?{id:'p1',label:'Acompte',amount:q.deposit,due:todayISO(),status:'à payer'}:{id:'p1',label:'Acompte',amount:q.deposit,due:todayISO(),status:'payé',paidOn:todayISO(),simulated:true},
-                   {id:'p2',label:'Solde',amount:q.balance,due:q.balanceDue,status:q.balance>0?'à payer':'payé'}],
-        status:'attente',customer:clone(c),maintenance:{lastDone:''},unitId:'',invoices:{},
-        contract:{text,hash:await sha256(text),signedAt:new Date().toISOString(),signer:c.name.trim(),signature:f.sig,cgv:CGV_VERSION,cgvHash:await sha256(cgvText()),...(textTr?{lang:tlg,textTr}:{})}};
-      if(payWin)order.payments[0].stripeAt=new Date().toISOString();
-      const mine=[];
-      try{
-        if(f.type!=='lld'){await Store.set('slots',id,{modelId:m.id,from:f.from,to:q.to});mine.push(id)}
-        for(const it of itemIds){const sid=id+'~'+it.id;await Store.set('slots',sid,{itemId:it.id,orderId:id});mine.push(sid)}
-        await saveOrder(Store.uid,order);
-      }catch(e){for(const sid of mine){try{await Store.del('slots',sid)}catch(_){}}if(payWin){try{payWin.close()}catch(_){}}throw e}
-      if(stripeOn()){S.busy=false;S.flow=newFlow();S.flow.doneId=id;S.flow.payOpen=false;S.ctab='book';rerender();btCheckout(id,'p1');return}
-      S.busy=false;S.flow=newFlow();S.flow.doneId=id;S.flow.payOpen=!!payWin;S.ctab='book';rerender();
+      // Sécurité (audit 21/12/2026) : prix, règlements, créneaux et contrat sont recalculés et enregistrés par le serveur
+      const pick={type:f.type,modelId:f.modelId,from:f.from,days:f.days,extraDays:f.extraDays,accs:f.accs,equips:f.equips,color:f.color,trialWe:f.trialWe,partyOpen:f.partyOpen,party:f.party,delivery:f.delivery,promoCode:f.promoCode,customer:c,sig:f.sig,cgv:f.cgv,agree:f.agree,sos:f.sos};
+      const {data,error}=await Store.sb.functions.invoke('create-order',{body:{flow:pick,lang:curLang()}});
+      if(error){let msg='';try{const j=await error.context.json();msg=j&&j.message}catch(_){}S.busy=false;f.err=msg||'La commande n\'a pas pu être enregistrée. Réessayez dans un instant.';return rerender()}
+      const id=data.id;
+      await Promise.all([Store.reload('bookings'),Store.reload('slots')]);
+      S.busy=false;S.flow=newFlow();S.flow.doneId=id;S.flow.payOpen=false;S.ctab='book';rerender();btCheckout(id,'p1');
     });
   },
-  stripeGo(d){if(S.flow&&S.flow.doneId===d.o){S.flow.payOpen=true;S.flow.payBack=false}guard(async()=>{await patchOrder(Store.uid,d.o,o=>{const p=o.payments.find(x=>x.id===d.p);if(p&&p.status!=='payé')p.stripeAt=new Date().toISOString()})})},
+  stripeGo(d){if(S.flow&&S.flow.doneId===d.o){S.flow.payOpen=true;S.flow.payBack=false;rerender()}},
   paySim(d){guard(async()=>{await patchOrder(Store.uid,d.o,o=>{const p=o.payments.find(x=>x.id===d.p);if(p){p.status='payé';p.paidOn=todayISO();p.simulated=true}})})},
   viewContract(d){S.modal={type:'contract',u:d.u,o:d.o};rerender()},
   /* --- fenêtres --- */
@@ -3979,7 +3965,7 @@ const ACT={
   })},
   exportCsv(){
     const s=settings(),lines=billLines(S.billMonth);
-    const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const q=v=>{let t=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
     const rows=[['Date','Client','E-mail','Référence','Ligne','Montant HT','TVA','Montant TTC','N° facture','Réglé']];
     lines.forEach(l=>{const ttc=l.ttc,ht=ttc/(1+s.vat/100);rows.push([l.date,l.o.customer.name,l.o.customer.email,l.o.ref,l.label,ht.toFixed(2).replace('.',','),(ttc-ht).toFixed(2).replace('.',','),ttc.toFixed(2).replace('.',','),(l.o.invoices||{})[l.payId]||'',l.paid?'oui':'non'])});
     S.modal={type:'csv',csv:rows.map(r=>r.map(q).join(';')).join('\n')};rerender();

@@ -62,6 +62,7 @@ Deno.serve(async (req) => {
 
     const m = core.S.d.catalog.find((x: any) => x.id === f.modelId);
     if (!m || m.active === false) return fail("Ce vélo n'est pas proposé.");
+    if ((f.type === "lld" && !(Number(m.lld) > 0)) || (f.type === "essai" && m.trial === false) || (["jours", "weekend", "semaine"].includes(f.type) && m.short === false)) return fail("Ce vélo n'est pas proposé dans cette formule.");
     if (f.type !== "lld" && f.type !== "essai" && f.promoCode && !core.S.d.promos.find((x: any) => x.active !== false && String(x.code).toUpperCase() === f.promoCode.trim().toUpperCase())) return fail("Le code de réduction n'est pas valable.");
     const er = core.dateRule(f.type, f.from, f.days);
     if (er) return fail(er);

@@ -6,12 +6,19 @@
    puis enregistrer (Commit). C'est tout : plus aucune page
    provisoire, plus de code, le site est ouvert à tous.
    ------------------------------------------------------------
-   POUR CHANGER / AJOUTER UN CODE : voir le fichier LISEZ-MOI-acces.txt
+   POUR CHANGER / AJOUTER UN CODE : demander à Claude (le code en clair n'est jamais publié ici)
    ============================================================ */
+(function () {
+  // Anti-clickjacking (audit sécurité 21/12/2026) : le site et l'appli refusent d'être affichés dans le cadre d'un autre site
+  if (window.top !== window.self) {
+    try { window.top.location.replace(window.location.href); }
+    catch (e) { document.documentElement.style.display = "none"; }
+  }
+})();
 (function () {
   var ACTIVE = true;                       // true = page provisoire + code | false = site ouvert à tous
   var HASHES = [                           // empreintes SHA-256 des codes valides (jamais les codes en clair)
-    "800bf07d0725956d0abee855e127611a6305e602624364a02da976f71130cf4b"
+    "07a609707a28b93b702b480729c5f5e6a8b671c4b909cbee832318d6f914b3a5"
   ];
   var DAYS = 30;                           // durée de l'accès mémorisé sur l'appareil du testeur
   var KEY = "bt_acces";
