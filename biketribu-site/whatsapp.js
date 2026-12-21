@@ -8,11 +8,11 @@
   var NUMERO = "33601046746";
   var lang = (document.documentElement.lang || "fr").slice(0, 2).toLowerCase();
   var TXT = {
-    fr: { label: "Écrire à Aurélie sur WhatsApp", court: "Une question ?", msg: "Bonjour Aurélie, j'ai une question sur Bike Tribu : " },
-    en: { label: "Message Aurélie on WhatsApp", court: "Any questions?", msg: "Hello Aurélie, I have a question about Bike Tribu: " },
-    es: { label: "Escribir a Aurélie por WhatsApp", court: "¿Una pregunta?", msg: "Hola Aurélie, tengo una pregunta sobre Bike Tribu: " },
-    de: { label: "Aurélie per WhatsApp schreiben", court: "Eine Frage?", msg: "Hallo Aurélie, ich habe eine Frage zu Bike Tribu: " },
-    nl: { label: "Aurélie een WhatsApp sturen", court: "Een vraag?", msg: "Hallo Aurélie, ik heb een vraag over Bike Tribu: " }
+    fr: { label: "Contactez-nous sur WhatsApp", court: "Contactez-nous sur WhatsApp", msg: "Bonjour Aurélie, j'ai une question sur Bike Tribu : " },
+    en: { label: "Contact us on WhatsApp", court: "Contact us on WhatsApp", msg: "Hello Aurélie, I have a question about Bike Tribu: " },
+    es: { label: "Contáctenos por WhatsApp", court: "Contáctenos por WhatsApp", msg: "Hola Aurélie, tengo una pregunta sobre Bike Tribu: " },
+    de: { label: "Kontaktieren Sie uns per WhatsApp", court: "Kontaktieren Sie uns per WhatsApp", msg: "Hallo Aurélie, ich habe eine Frage zu Bike Tribu: " },
+    nl: { label: "Neem contact op via WhatsApp", court: "Neem contact op via WhatsApp", msg: "Hallo Aurélie, ik heb een vraag over Bike Tribu: " }
   };
   var t = TXT[lang] || TXT.fr;
   var inApp = location.pathname.indexOf("/app/") === 0;
