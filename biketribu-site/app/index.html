@@ -4328,13 +4328,56 @@ if(location.hash)setTimeout(applyHash,0);
     }
     S.view='client';S.modal=null;S.flow=newFlow();S.flow.doneId=orderId;S.flow.payBack=kind==='paye';S.flow.payOpen=false;S.ctab='book';rerender();
   }
-  function team(){
-    const out=!Store.anon&&Store.email;
-    msg(out?'<h3>Espace équipe</h3><p>Connecté : '+esc(Store.email)+(Store.isAdmin?' (gestion Bike Tribu)':' (sans droits de gestion)')+'.</p><div class="row"><button class="btn" id="btOut">Se déconnecter</button></div>'
-      :'<h3>Connexion équipe</h3><label class="f">E-mail<input class="inp" id="btEm" type="email" autocomplete="username"></label><label class="f">Mot de passe<input class="inp" id="btPw" type="password" autocomplete="current-password"></label><div class="muted" id="btLgErr"></div><div class="row"><button class="btn" id="btIn">Se connecter</button></div>');
+  /* Double authentification de l'équipe (audit sécurité 21/12/2026) : code à 6 chiffres d'une appli d'authentification */
+  async function mfaState(){
+    const sb=Store.sb.auth.mfa;
+    const [{data:aal},{data:fx}]=await Promise.all([sb.getAuthenticatorAssuranceLevel(),sb.listFactors()]);
+    const all=(fx&&fx.all)||[],totp=all.filter(f=>f.factor_type==='totp');
+    return{aal:aal||{},verified:totp.filter(f=>f.status==='verified'),pending:totp.filter(f=>f.status!=='verified')};
+  }
+  function mfaCodeForm(title,intro,extra){
+    msg('<h3>'+title+'</h3>'+(intro||'')+(extra||'')+'<label class="f">Code à 6 chiffres<input class="inp" id="btMfa" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label><div class="muted" id="btMfaErr"></div><div class="row"><button class="btn" id="btMfaOk">Valider</button><button class="btn ghost" id="btOut">Se déconnecter</button></div>');
     const o=document.getElementById('btOut');if(o)o.onclick=async()=>{await Store.sb.auth.signOut();location.replace(location.pathname)};
-    const i=document.getElementById('btIn');if(i)i.onclick=async()=>{const {error}=await Store.sb.auth.signInWithPassword({email:document.getElementById('btEm').value.trim(),password:document.getElementById('btPw').value});
-      if(error){document.getElementById('btLgErr').textContent='Connexion refusée : vérifiez l\'e-mail et le mot de passe.';return}location.replace(location.pathname)};
+  }
+  async function mfaVerify(factorId,after){
+    const b=document.getElementById('btMfaOk');if(!b)return;
+    b.onclick=async()=>{
+      const code=(document.getElementById('btMfa').value||'').replace(/\D/g,'');
+      const {error}=await Store.sb.auth.mfa.challengeAndVerify({factorId,code});
+      if(error){document.getElementById('btMfaErr').textContent='Code refusé : vérifiez l\'heure du téléphone et réessayez avec le code affiché.';return}
+      if(after)after();else location.replace(location.pathname);
+    };
+  }
+  async function mfaEnroll(){
+    const st=await mfaState();
+    for(const f of st.pending){try{await Store.sb.auth.mfa.unenroll({factorId:f.id})}catch(_){}}
+    const {data,error}=await Store.sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Bike Tribu '+new Date().toISOString().slice(0,10)});
+    if(error){msg('<h3>Double authentification</h3><p>Activation impossible pour le moment ('+esc(error.message)+').</p>');return}
+    mfaCodeForm('Activer la double authentification',
+      '<p>1. Installez une appli d\'authentification sur votre téléphone (Google Authenticator, Microsoft Authenticator ou 1Password).</p><p>2. Scannez ce QR code avec l\'appli :</p>',
+      '<p style="text-align:center"><img src="'+esc(data.totp.qr_code)+'" alt="QR code" width="180" height="180" style="background:#fff;padding:6px;border-radius:8px"></p><p class="muted">Ou saisissez la clé : <code style="word-break:break-all">'+esc(data.totp.secret)+'</code></p><p>3. Tapez le code à 6 chiffres affiché par l\'appli.</p>');
+    mfaVerify(data.id,()=>msg('<h3>Double authentification activée</h3><p>À chaque connexion, le mot de passe puis le code de l\'appli seront demandés.</p><div class="row"><button class="btn" onclick="location.replace(location.pathname)">Continuer</button></div>',true));
+  }
+  async function team(){
+    const out=!Store.anon&&Store.email;
+    if(out){
+      let st=null;try{st=await mfaState()}catch(e){console.warn(e)}
+      if(st&&st.verified.length&&st.aal.currentLevel!=='aal2'){
+        mfaCodeForm('Code de sécurité','<p>Connecté : '+esc(Store.email)+'. Tapez le code à 6 chiffres de votre appli d\'authentification.</p>');
+        return mfaVerify(st.verified[0].id);
+      }
+      const on=st&&st.verified.length;
+      msg('<h3>Espace équipe</h3><p>Connecté : '+esc(Store.email)+(Store.isAdmin?' (gestion Bike Tribu)':' (sans droits de gestion)')+'.</p><p>Double authentification : '+(on?'<b>activée</b>':'<b>non activée</b>, à activer maintenant')+'.</p><div class="row">'+(on?'':'<button class="btn accent" id="btMfaOn">Activer la double authentification</button>')+'<button class="btn" id="btOut">Se déconnecter</button></div>');
+      const a=document.getElementById('btMfaOn');if(a)a.onclick=()=>mfaEnroll();
+    }else{
+      msg('<h3>Connexion équipe</h3><label class="f">E-mail<input class="inp" id="btEm" type="email" autocomplete="username"></label><label class="f">Mot de passe<input class="inp" id="btPw" type="password" autocomplete="current-password"></label><div class="muted" id="btLgErr"></div><div class="row"><button class="btn" id="btIn">Se connecter</button></div>');
+    }
+    const o=document.getElementById('btOut');if(o)o.onclick=async()=>{await Store.sb.auth.signOut();location.replace(location.pathname)};
+    const i=document.getElementById('btIn');if(i)i.onclick=async()=>{const {data,error}=await Store.sb.auth.signInWithPassword({email:document.getElementById('btEm').value.trim(),password:document.getElementById('btPw').value});
+      if(error){document.getElementById('btLgErr').textContent='Connexion refusée : vérifiez l\'e-mail et le mot de passe.';return}
+      Store.anon=false;Store.email=(data&&data.user&&data.user.email)||'';
+      try{const st=await mfaState();if(st.verified.length&&st.aal.currentLevel!=='aal2'){mfaCodeForm('Code de sécurité','<p>Tapez le code à 6 chiffres de votre appli d\'authentification.</p>');return mfaVerify(st.verified[0].id)}}catch(e){console.warn(e)}
+      location.replace(location.pathname)};
   }
   function route(){
     const h=(location.hash||'').slice(1);let m;
