@@ -7,7 +7,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;color:#26334A;background:#FFF4EB
 .cv-bg{position:absolute;inset:0;background:#FFF4EB}
 .cv-bg picture,.cv-bg img{display:block;width:100%;height:100%}
 .cv-bg img{object-fit:cover;object-position:70% 55%;opacity:.62}
-@media (min-width:761px){.cv-bg picture{position:absolute;right:0;bottom:0;height:92%;width:auto}.cv-bg img{width:auto;height:100%;max-width:none;object-fit:contain;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%),linear-gradient(180deg,transparent 0,#000 14%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 18%),linear-gradient(180deg,transparent 0,#000 14%);mask-composite:intersect}}
+@media (min-width:761px){.cv-bg picture{position:absolute;right:0;bottom:0;height:94%;width:auto}.cv-bg img{width:auto;height:100%;max-width:none;object-fit:contain;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%),linear-gradient(180deg,transparent 0,#000 14%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 18%),linear-gradient(180deg,transparent 0,#000 14%);mask-composite:intersect}}
 .cv-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,244,235,.92) 0%,rgba(255,244,235,.7) 38%,rgba(255,244,235,0) 70%)}
 .cv-in{position:relative;z-index:1;width:100%;max-width:1240px;margin:0 auto;padding:48px 56px}
 .cv-box{max-width:560px;display:flex;flex-direction:column;gap:22px}
@@ -26,8 +26,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;color:#26334A;background:#FFF4EB
 .cv-flags svg{width:26px;height:18px}
 @media (max-width:760px){
  .cv{align-items:stretch}
- .cv-bg picture{position:absolute;top:30px;left:0;width:100%;height:auto}
- .cv-bg img{width:100%;height:auto;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 70%,transparent 100%),linear-gradient(90deg,transparent 0,#000 22%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 70%,transparent 100%),linear-gradient(90deg,transparent 0,#000 22%);mask-composite:intersect}
+ .cv-bg img{object-position:55% 40%}
  .cv-bg::after{background:linear-gradient(180deg,rgba(255,244,235,.55) 0%,rgba(255,244,235,0) 34%,rgba(255,244,235,.35) 55%,rgba(255,244,235,.93) 78%)}
  .cv-in{padding:22px 22px calc(34px + env(safe-area-inset-bottom,0px));display:flex}
  .cv-box{max-width:none;width:100%;justify-content:space-between;gap:16px}
