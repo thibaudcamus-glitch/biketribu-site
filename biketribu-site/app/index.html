@@ -2521,7 +2521,8 @@ const Store={mode:'init',sb:null,uid:'',isAdmin:false,canWrite:false,anon:true,e
       this.mode='db';
       if(session){
         this.uid=session.user.id;this.canWrite=true;this.anon=!!session.user.is_anonymous;this.email=session.user.email||'';
-        if(!this.anon){try{const a=await T(this.sb.rpc('is_admin'),8000,'droits');this.isAdmin=a.data===true}catch(e){console.warn(e)}}
+        if(!this.anon){try{const a=await T(this.sb.rpc('is_admin'),8000,'droits');this.isAdmin=a.data===true}catch(e){console.warn(e)}
+          if(!this.isAdmin){try{const t=await T(this.sb.rpc('team_status'),8000,'code');this.teamStatus=t.data||''}catch(e){console.warn(e)}}}
       }else{this.uid='visiteur';this.canWrite=false}
     }catch(e){console.warn('Store',e);this.mode='offline';this.isAdmin=false;this.canWrite=false;S.dbError='serveur injoignable'}
   },
@@ -4407,6 +4408,8 @@ if(location.hash)setTimeout(applyHash,0);
         mfaCodeForm('Code de sécurité','<p>Connecté : '+esc(Store.email)+'. Tapez le code à 6 chiffres de votre appli d\'authentification.</p>');
         return mfaVerify(st.verified[0].id);
       }
+      let ts='';try{const r=await Store.sb.rpc('team_status');ts=r.data||''}catch(e){console.warn(e)}
+      if(ts==='locked'||ts==='blocked')return teamCode(ts);
       const on=st&&st.verified.length;
       msg('<h3>Espace équipe</h3><p>Connecté : '+esc(Store.email)+(Store.isAdmin?' (gestion Bike Tribu)':' (sans droits de gestion)')+'.</p><p>Double authentification : '+(on?'<b>activée</b>':'<b>non activée</b>, à activer maintenant')+'.</p><div class="row">'+(on?'':'<button class="btn accent" id="btMfaOn">Activer la double authentification</button>')+'<button class="btn" id="btOut">Se déconnecter</button></div>');
       const a=document.getElementById('btMfaOn');if(a)a.onclick=()=>mfaEnroll();
@@ -4420,6 +4423,16 @@ if(location.hash)setTimeout(applyHash,0);
       try{const st=await mfaState();if(st.verified.length&&st.aal.currentLevel!=='aal2'){mfaCodeForm('Code de sécurité','<p>Tapez le code à 6 chiffres de votre appli d\'authentification.</p>');return mfaVerify(st.verified[0].id)}}catch(e){console.warn(e)}
       location.replace(location.pathname)};
   }
+  // Code d'accès de l'espace équipe (22/12/2026) : vérifié par le serveur (fonction team_unlock), valable 30 jours par compte
+  function teamCode(ts){
+    msg('<h3>Code d\'accès équipe</h3><p>Connecté : '+esc(Store.email)+'. Tapez le code d\'accès de l\'espace équipe Bike Tribu.</p><label class="f">Code d\'accès<input class="inp" id="btTc" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div class="muted" id="btTcErr">'+(ts==='blocked'?'Trop d\'essais : réessayez dans 15 minutes.':'')+'</div><div class="row"><button class="btn accent" id="btTcOk">Valider</button><button class="btn" id="btOut2">Se déconnecter</button></div>');
+    const o=document.getElementById('btOut2');if(o)o.onclick=async()=>{await Store.sb.auth.signOut();location.replace(location.pathname)};
+    const b=document.getElementById('btTcOk'),inp=document.getElementById('btTc'),err=document.getElementById('btTcErr');
+    const go=async()=>{b.disabled=true;let r='';try{const x=await Store.sb.rpc('team_unlock',{code:inp.value.trim().toUpperCase()});r=x.data||''}catch(e){console.warn(e)}
+      if(r==='open'){location.replace(location.pathname);return}
+      b.disabled=false;err.textContent=r==='blocked'?'Trop d\'essais : réessayez dans 15 minutes.':r==='none'?'Ce compte n\'a pas de droits de gestion.':'Code incorrect.'};
+    b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>inp.focus(),50);
+  }
   function route(){
     const h=(location.hash||'').slice(1);let m;
     if((m=h.match(/^paye-(cs_[A-Za-z0-9_]+)$/))){history.replaceState(null,'',location.pathname);back('paye',m[1])}
@@ -4429,6 +4442,7 @@ if(location.hash)setTimeout(applyHash,0);
   const sl=document.createElement('a');sl.className='btsitelogo';sl.href='/';sl.title='Site Bike Tribu';sl.setAttribute('aria-label','Retour au site Bike Tribu');document.body.appendChild(sl);
   document.addEventListener('click',ev=>{const t=ev.target;if(t&&t.matches&&t.matches('img.logoimg,img.homelogo')){ev.preventDefault();ev.stopPropagation();location.href='/'}},true);
   route();window.addEventListener('hashchange',route);
+  ready().then(()=>{if(!Store.isAdmin&&(Store.teamStatus==='locked'||Store.teamStatus==='blocked'))teamCode(Store.teamStatus)}).catch(()=>{});
   if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
 </script><script src="/whatsapp.js" defer></script></body></html>
