@@ -38,6 +38,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .cdot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.25);vertical-align:middle;margin-right:4px}
 .bk .cols{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin:2px 0}
 .colpick{display:flex;flex-wrap:wrap;gap:8px}
+.accfold{border:1px solid var(--line);border-radius:14px;padding:4px 12px}
+.accfold>summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 0;font-weight:600;list-style:none}
+.accfold>summary::-webkit-details-marker{display:none}
+.accfold>summary::after{content:"▾";transition:transform .15s}
+.accfold[open]>summary::after{transform:rotate(180deg)}
+.accfold[open]{padding-bottom:10px}.accfold>label.row{margin-top:8px}
 .durpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .durpick button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink,#26334A);font:inherit;cursor:pointer}
 .durpick button b{font-size:16px}.durpick button span{font-size:14px}.durpick button small{font-size:11px;color:var(--muted,#6b7280)}
@@ -2926,12 +2932,9 @@ function catalogView(){
   const back=nonFr?'':`<button class="linkback" data-act="catBack">← Catalogue</button>`;
   if(S.cat==='lld'){
     const ms=catModels(m=>m.lld!=null&&m.lld!=='');
-    const pk=LLD_DUR.map(d=>lldPack(d)),off=LLD_DUR.filter(d=>!lldOnline(d));
     return `<div class="stack">${back}<h2>Longue durée 12-24-36 mois</h2>
     <button class="btn accent" data-act="catBook" data-t="lld">Configurer votre vélo</button>
-    <div class="note">Un seul loyer pour le vélo, assurance et boîtier GPS compris, et le pack haute sécurité : antivol à alarme, abonnement GPS et entretien à domicile${pk.every(v=>v!=null)?` (${LLD_DUR.map((d,i)=>eurc(pk[i])+' sur '+d+' mois').join(', ')})`:''}. Apport initial de ${eur(s.lldDeposit)} TTC à la commande, réparti sur la durée du contrat et déjà déduit des loyers affichés. Prix TTC par mois.</div>
-    <div class="card stack"><h3>Loyers mensuels TTC</h3><div class="scroll"><table class="lldgrid"><tr><th>Vélo</th>${LLD_DUR.map(d=>`<th>${d} mois</th>`).join('')}</tr>${ms.map(m=>`<tr><td>${esc(m.name)}</td>${LLD_DUR.map(d=>{const v=lldPrice(m,d);return `<td>${v!=null?eurc(v):'–'}</td>`}).join('')}</tr>`).join('')}</table></div>
-     <div class="muted">Plus la durée est longue, plus le loyer est doux. Équipements en option : leur prix mensuel dépend aussi de la durée.${off.length?` Les contrats de ${off.join(' et ')} mois se commandent pour l'instant sur demande : contactez-nous.`:''}</div></div>
+    <div class="note">Un seul loyer, tout compris : vélo, assurance, antivol, GPS et entretien. Dès ${eurc(Math.min(...ms.map(m=>lldPrice(m,36)).filter(v=>v!=null)))} par mois sur 36 mois, apport de ${eur(s.lldDeposit)} déduit.</div>
     <div class="card stack trialcta"><div class="row"><span class="ico-wrap">${ico('star',24)}</span><div class="grow"><h3>Pas encore sûr ?</h3><div class="muted">Essayez d'abord une semaine, du lundi au vendredi, à partir de ${eur(s.trialPrice)} TTC, remboursés sur vos loyers si vous rejoignez la tribu.</div></div></div>
      <button class="btn accent" data-act="catOpen" data-c="essai">Voir la semaine d'essai</button></div>
     <div class="card stack"><h3>Offre détaillée</h3><div class="muted">Tous les vélos, équipements et tarifs de la location longue durée, dans notre catalogue complet.</div>
@@ -3177,8 +3180,9 @@ function step2(){
   <div class="card stack"><h3>${f.type==='lld'?'Pour rouler équipé':'Options'}</h3>
    ${f.type==='lld'?'':`<div><b>Inclus : 2 casques</b></div>`}
    ${f.type==='essai'?`<label class="row"><input type="checkbox" data-act="toggleTrialWe" ${f.trialWe?'checked':''}> <span class="grow">Prolonger l'essai avec le week-end (vélo gardé jusqu'au lundi)</span><b>+${eur(trialExtPrice(m))}</b></label>`:''}
-   ${f.type==='lld'?`<div class="muted">Réglées une seule fois avec votre apport initial. Elles ne changent pas votre loyer.</div>`:''}
+   ${f.type==='lld'?`<details class="accfold"${f.accs.length?' open':''}><summary><span class="grow">Voir les options à l'achat</span><span class="muted">${f.accs.length?f.accs.length+' choisie'+(f.accs.length>1?'s':''):'casques, pluie, confort'}</span></summary><div class="muted">Réglées une seule fois avec votre apport initial. Elles ne changent pas votre loyer.</div>`:''}
    ${accs.length?accs.map(a=>{const out=f.type==='lld'&&itemLeft(a)<=0&&!f.accs.includes(a.id);return `<label class="row"><input type="checkbox" data-act="toggleAcc" data-id="${esc(a.id)}" ${f.accs.includes(a.id)?'checked':''} ${out?'disabled':''}> ${accImg(a)}<span class="grow${out?' muted':''}">${esc(a.name)}</span><b>${out?'Épuisé':esc(accLabel(a,f.type))}</b></label>`}).join(''):`<div class="muted">Le pack haute sécurité (antivol à alarme, traceur GPS antivol anonymisé (vélos électriques uniquement), assurance) est déjà inclus. Aucune option à ajouter.</div>`}
+   ${f.type==='lld'?'</details>':''}
   </div>
   <div class="card stack"><h3>${f.type==='lld'?'Livraison':'Livraison ou atelier'}</h3>
    ${f.type==='lld'?`<div class="note">Votre vélo est livré à domicile, sans frais, à la date convenue.</div>`:!delivOk?`<div class="note">La livraison à domicile est proposée à partir de 7 jours de location. Pour une durée plus courte, le retrait se fait à l'atelier de Labenne.</div><div class="seg seg2"><button data-act="setDeliv" data-m="atelier" aria-pressed="true"><b>À l'atelier de Labenne</b><span class="muted">Retrait sur place</span><span class="mapsin" data-act="openMaps" role="link" tabindex="0" aria-label="Voir l'atelier de Labenne sur Google Maps" title="Voir l'atelier sur Google Maps"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#A50E0E"/></svg></span></button></div>`:`<div class="note">${f.type==='jours'&&daysOf(f)<7?'Nous livrons votre vélo à votre adresse ou à votre hébergement, selon la disponibilité de nos équipes : nous vous confirmons le créneau. Vous pouvez aussi venir le chercher à l\'atelier de Labenne.':'Nous livrons votre vélo à votre adresse. Si vous préférez, venez le chercher à l\'atelier de Labenne.'}</div><div class="seg seg2"><button data-act="setDeliv" data-m="domicile" aria-pressed="${d.mode==='domicile'}"><b>${f.type==='lld'?'À domicile':'À mon adresse'}</b><span class="muted">${s.deliveryFee?eur(s.deliveryFee):'Sans frais'}</span></button>
