@@ -9,13 +9,13 @@ import re,sys
 s=open(sys.argv[1],encoding='utf-8').read()
 open(sys.argv[2],'w',encoding='utf-8').write(max(re.findall(r'<script>(.*?)</script>',s,re.S),key=len))
 PY
-node tools/extract-core.mjs /tmp/bt-app.js quote,contractText,cgvText,dateRule,availability,itemLeft,CGV_VERSION,accShortPrice,addDays,todayISO,ceil,clone,deliveryOk,legalLang,uid8,sha256,applyShort,modelRank,extraOf /tmp/bt-core.js
+node tools/extract-core.mjs /tmp/bt-app.js quote,contractText,cgvText,dateRule,availability,itemLeft,CGV_VERSION,accShortPrice,addDays,todayISO,ceil,clone,deliveryOk,legalLang,uid8,sha256,applyShort,modelRank,extraOf,lldOnline,lldPrice,lldMo,eqPrice /tmp/bt-core.js
 { echo '// FICHIER GÉNÉRÉ par tools/build-core.sh depuis biketribu-site/app/index.html : ne pas modifier à la main.'
   echo 'export function makeCore(data){'
   cat /tmp/bt-core.js
   echo
   echo 'Object.assign(S.d,data);'
-  echo 'return {S,settings,quote,contractText,cgvText,dateRule,availability,itemLeft,CGV_VERSION,accShortPrice,addDays,todayISO,ceil,clone,deliveryOk,legalLang,uid8,sha256,applyShort,modelRank,extraOf};'
+  echo 'return {S,settings,quote,contractText,cgvText,dateRule,availability,itemLeft,CGV_VERSION,accShortPrice,addDays,todayISO,ceil,clone,deliveryOk,legalLang,uid8,sha256,applyShort,modelRank,extraOf,lldOnline,lldPrice,lldMo,eqPrice};'
   echo '}'
 } > supabase/functions/create-order/core.js
 echo "core.js régénéré"

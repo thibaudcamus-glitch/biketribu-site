@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
     // --- Choix du client, nettoyés ---
     const d = raw.delivery || {}, p = raw.party || {}, c = raw.customer || {};
     const f: any = {
-      type: str(raw.type, 10), modelId: str(raw.modelId, 80), from: str(raw.from, 10),
+      type: str(raw.type, 10), months: Number(raw.months) || 36, modelId: str(raw.modelId, 80), from: str(raw.from, 10),
       days: Number(raw.days) || 2, extraDays: Number(raw.extraDays) || 0,
       accs: strArr(raw.accs), equips: strArr(raw.equips), color: str(raw.color, 80),
       trialWe: !!raw.trialWe, partyOpen: !!raw.partyOpen,
@@ -62,6 +62,12 @@ Deno.serve(async (req) => {
 
     const m = core.S.d.catalog.find((x: any) => x.id === f.modelId);
     if (!m || m.active === false) return fail("Ce vélo n'est pas proposé.");
+    if (f.type === "lld") {
+      // Offre 12, 24 ou 36 mois (22/12/2026) : seules les durées ouvertes en ligne (réglage lldOnline) sont acceptées
+      if (![12, 24, 36].includes(f.months)) return fail("Durée de contrat inconnue.");
+      if (!core.lldOnline(f.months)) return fail("Ce contrat de " + f.months + " mois se commande pour l'instant sur demande. Contactez-nous.");
+      if (!(Number(core.lldPrice(m, f.months)) > 0)) return fail("Ce vélo n'est pas proposé sur cette durée.");
+    }
     if ((f.type === "lld" && !(Number(m.lld) > 0)) || (f.type === "essai" && m.trial === false) || (["jours", "weekend", "semaine"].includes(f.type) && m.short === false)) return fail("Ce vélo n'est pas proposé dans cette formule.");
     if (f.type !== "lld" && f.type !== "essai" && f.promoCode && !core.S.d.promos.find((x: any) => x.active !== false && String(x.code).toUpperCase() === f.promoCode.trim().toUpperCase())) return fail("Le code de réduction n'est pas valable.");
     const er = core.dateRule(f.type, f.from, f.days);
@@ -79,10 +85,10 @@ Deno.serve(async (req) => {
     const id = core.uid8(), ref = "BT-" + todayISO().slice(2).replace(/-/g, "") + "-" + id.slice(0, 3).toUpperCase();
     const text = core.contractText(f, q, cust, ref), tlg = core.legalLang(lang), textTr = tlg !== "fr" ? core.contractText(f, q, cust, ref, tlg) : "";
     const order: any = {
-      id, ref, createdAt: new Date().toISOString(), uid: user.id, type: f.type, modelId: m.id, modelName: m.name, color: f.type === "lld" ? (f.color || "") : "", from: f.from, to: q.to, lastDay: f.type === "lld" ? "" : addDays(q.to, -1), monthly: q.monthly,
+      id, ref, createdAt: new Date().toISOString(), uid: user.id, type: f.type, modelId: m.id, modelName: m.name, color: f.type === "lld" ? (f.color || "") : "", from: f.from, to: q.to, lastDay: f.type === "lld" ? "" : addDays(q.to, -1), monthly: q.monthly, ...(f.type === "lld" ? { months: q.months } : {}),
       accessories: q.accs.map((a: any) => ({ id: a.id, name: a.name, buy: a.buy == null ? null : a.buy, week: a.week == null ? null : a.week, weekend: a.weekend == null ? null : a.weekend, day: a.day == null ? null : a.day, trial: a.trial == null ? null : a.trial, price: core.accShortPrice(a, f.type, f.from, q.extra), lldMonthly: a.lldMonthly == null ? null : a.lldMonthly })),
       party: f.type !== "lld" && f.partyOpen ? { adults: f.party.adults, kids: f.party.kids.map(Number) } : null, trialExt: !!q.trialExt,
-      equipments: q.eqs.map((e: any) => ({ id: e.id, name: e.name, monthly: ceil(e.monthly) })), extraDays: q.extra,
+      equipments: q.eqs.map((e: any) => ({ id: e.id, name: e.name, monthly: ceil(f.type === "lld" ? (core.eqPrice ? core.eqPrice(e, q.months) : e.monthly) : e.monthly) })), extraDays: q.extra,
       delivery: clone(f.delivery), promo: q.promo ? { code: q.promo.code, kind: q.promo.kind, value: q.promo.value } : null,
       pricing: { base: q.base, fee: q.fee, disc: q.disc, total: q.total, deposit: q.deposit, balance: q.balance, caution: q.caution == null ? null : q.caution },
       caution: q.cautionApplies ? { amount: q.caution == null ? null : q.caution, status: "à déposer", due: q.balanceDue, retained: 0 } : null,
