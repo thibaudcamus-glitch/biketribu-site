@@ -47,12 +47,25 @@
   async function isAdmin() { var r = await sb.rpc("is_admin"); if (r.error) throw r.error; return r.data === true; }
 
   /* ---------- connexion ---------- */
+  // Étape restante après la connexion : double authentification ("code"), puis code d'accès équipe ("team", 30 jours par compte).
+  async function missing() {
+    var lv = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (lv.data && lv.data.nextLevel === "aal2" && lv.data.currentLevel !== "aal2") return "code";
+    var t = await sb.rpc("team_status"); if (t.error) throw t.error;
+    return t.data === "locked" || t.data === "blocked" ? "team" : "";
+  }
+  var TITRE = { pass: "Modifier la FAQ", code: "Code de vérification", team: "Code d'accès équipe" };
+  var AIDE = {
+    pass: "Connectez-vous avec votre compte équipe, le même que dans l'application.",
+    code: "Saisissez le code à 6 chiffres de votre application d'authentification.",
+    team: "Saisissez le code d'accès de l'espace équipe Bike Tribu. Il est demandé une fois tous les 30 jours."
+  };
   async function login() {
     var s = (await sb.auth.getSession()).data.session;
     if (s && !s.user.is_anonymous) {
       if (await isAdmin()) return true;
-      var lv = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (lv.data && lv.data.nextLevel === "aal2" && lv.data.currentLevel !== "aal2") return dialog("code");
+      var step = await missing();
+      if (step) return dialog(step);
     }
     return dialog("pass");
   }
@@ -62,7 +75,7 @@
       function draw(step) {
         d.textContent = "";
         var msg = el("div", { class: "fe-msg err", role: "alert" }), go = el("button", { class: "fe-btn main", text: step === "pass" ? "Se connecter" : "Valider" });
-        var a = step === "pass" ? el("input", { class: "fe-in", id: "fe-mail", type: "email", autocomplete: "username", required: "" }) : el("input", { class: "fe-in", id: "fe-code", inputmode: "numeric", autocomplete: "one-time-code", required: "" });
+        var a = step === "pass" ? el("input", { class: "fe-in", id: "fe-mail", type: "email", autocomplete: "username", required: "" }) : el("input", step === "code" ? { class: "fe-in", id: "fe-code", inputmode: "numeric", autocomplete: "one-time-code", required: "" } : { class: "fe-in", id: "fe-team", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", required: "" });
         var p = step === "pass" ? el("input", { class: "fe-in", id: "fe-pass", type: "password", autocomplete: "current-password", required: "" }) : null;
         d.appendChild(el("form", { onsubmit: async function (ev) {
           ev.preventDefault(); go.disabled = true; msg.textContent = "";
@@ -70,20 +83,25 @@
             if (step === "pass") {
               var r = await sb.auth.signInWithPassword({ email: a.value.trim(), password: p.value });
               if (r.error) { msg.textContent = "Connexion refusée : vérifiez l'e-mail et le mot de passe."; return; }
-              var lv = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-              if (lv.data && lv.data.nextLevel === "aal2" && lv.data.currentLevel !== "aal2") return draw("code");
+            } else if (step === "team") {
+              var u = await sb.rpc("team_unlock", { code: a.value.trim().toUpperCase() });
+              if (u.error) throw u.error;
+              if (u.data === "blocked") { msg.textContent = "Trop d'essais : réessayez dans 15 minutes."; return; }
+              if (u.data === "locked") { msg.textContent = "Code incorrect."; return; }
             } else {
               var f = await sb.auth.mfa.listFactors(), fac = f.data && f.data.totp && f.data.totp[0];
               var c = fac ? await sb.auth.mfa.challengeAndVerify({ factorId: fac.id, code: a.value.replace(/\s/g, "") }) : { error: true };
               if (c.error) { msg.textContent = "Code refusé, essayez le code suivant."; return; }
             }
+            var rest = await missing();
+            if (rest) return draw(rest);
             if (!(await isAdmin())) { msg.textContent = "Ce compte n'a pas les droits de l'équipe."; return; }
             result = true; d.close();
           } catch (e) { msg.textContent = "Connexion impossible pour le moment. Vérifiez votre réseau et réessayez."; }
           finally { go.disabled = false; }
         } }, [
-          el("h2", { text: step === "pass" ? "Modifier la FAQ" : "Code de vérification" }),
-          el("div", { class: "fe-msg", text: step === "pass" ? "Connectez-vous avec votre compte équipe, le même que dans l'application." : "Saisissez le code à 6 chiffres de votre application d'authentification." }),
+          el("h2", { text: TITRE[step] }),
+          el("div", { class: "fe-msg", text: AIDE[step] }),
           el("label", { for: a.id, text: step === "pass" ? "E-mail" : "Code" }), a,
           p && el("label", { for: "fe-pass", text: "Mot de passe" }), p, msg,
           el("div", { class: "fe-row" }, [go, btn("Annuler", function () { d.close(); })])
