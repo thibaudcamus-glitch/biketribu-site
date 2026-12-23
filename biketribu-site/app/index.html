@@ -2488,7 +2488,7 @@ const applyShort=m=>NO_SHORT.includes(m.id)?{...m,short:false,trial:false}:setti
 const MODEL_ORDER=['ritmic-yuvy-3','ritmic-duo','ritmic-jumbo','tarran-l1h','tarran-t1-pro','gorille-bambino','gorille-cargorille','gorille-kong','gorille-easy','gorille-baby','gorille-retro'];
 const modelRank=id=>{const i=MODEL_ORDER.indexOf(id);return i<0?99:i};
 /* Batterie de série et autonomie annoncées par les constructeurs (catalogue v57, PDF Gorille 2025, devis Gorille du 23/12/2026) */
-const BATT={'ritmic-yuvy-3':[614,0,62],'ritmic-duo':[691,0,75],'ritmic-jumbo':[691,0,75],'tarran-t1-pro':[708,0,100],'gorille-cargorille':[720,25,60],'gorille-kong':[720,40,120],'gorille-bambino':[410,15,40],'gorille-easy':[720,40,90],'gorille-baby':[410,15,40],'gorille-retro':[730,45,100]};
+const BATT={'ritmic-yuvy-3':[614,35,62],'ritmic-duo':[691,35,75],'ritmic-jumbo':[691,35,75],'tarran-t1-pro':[708,0,100],'gorille-cargorille':[720,25,60],'gorille-kong':[720,40,120],'gorille-bambino':[410,15,40],'gorille-easy':[720,40,90],'gorille-baby':[410,15,40],'gorille-retro':[730,45,100]};
 const BATT_REC=[650,700];
 function battCard(m,list){const b=BATT[m.id];if(!b)return '';
   const line=b[1]?`Batterie de série : ${b[0]} Wh · autonomie de ${b[1]} à ${b[2]} km`:`Batterie de série : ${b[0]} Wh · autonomie jusqu'à ${b[2]} km`;
