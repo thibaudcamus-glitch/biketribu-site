@@ -2470,7 +2470,7 @@ const BASE_MODELS=[
 ];
 /* Coloris par modèle (catalogue v49 du 19/11/2026) : « selon fabricant et année, sous réserve de disponibilité à la commande » */
 const _DUO=['Gris Charbon','Jaune Ambré'],_CRU=['Kaki','Bleu','Argent'];
-const MODEL_COLORS={'ritmic-yuvy-3':['Vert Oxford','Lilas','Bleu Ciel'],'ritmic-duo':_DUO,'ritmic-jumbo':_DUO,'tarran-t1-pro':['Argent Stardust et noir'],'tarran-l1h':['Sable'],'gorille-cargorille':['Noir','Blanc'],'gorille-kong':['Noir'],'gorille-bambino':['Jaune','Kaki','Rose','Blanc'],'gorille-easy':['Kaki','Sable'],'gorille-baby':['Bleu','Beige','Kaki'],'gorille-retro':['Noir','Blanc']};
+const MODEL_COLORS={'ritmic-yuvy-3':['Vert Oxford','Lilas','Bleu Ciel'],'ritmic-duo':_DUO,'ritmic-jumbo':_DUO,'tarran-t1-pro':['Argent Stardust et noir'],'tarran-l1h':['Sable'],'gorille-cargorille':['Noir','Blanc'],'gorille-kong':['Noir'],'gorille-bambino':['Jaune','Kaki','Rose','Blanc'],'gorille-easy':['Sable','Blanc','Rose','Kaki','Noir'],'gorille-baby':['Bleu','Beige','Kaki'],'gorille-retro':['Noir','Blanc']};
 const COLOR_HEX={'vert olive':'#6b6e3f','vert oxford':'#3d5a45','lilas':'#b9a2d6','bleu ciel':'#8ec5ea','gris charbon':'#44484d','blanc perle':'#f3efe6','jaune ambre':'#e0a526','argent stardust et noir':'#9aa0a6','gris beige':'#b8ab9b','sable':'#d9c29a','noir':'#1c1f22','blanc':'#fbfaf7','kaki':'#78794f','jaune':'#f2c230','rose':'#f0a3b8','aqua':'#4fc3c7','rouge':'#c9302c','orange':'#ee7d22','bleu':'#2a6fc1','beige':'#d8c7a5','argent':'#c3c7cc'};
 const colorsOf=m=>{const c=m&&(MODEL_COLORS[m.id]||m.colors);return Array.isArray(c)?c:[]};
 const colorKey=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
