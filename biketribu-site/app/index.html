@@ -2186,6 +2186,13 @@ const TR={
 "Bike Tribu schreiben",
 "Schrijf naar Bike Tribu"
 ],
+"Batterie de série : {0} Wh · autonomie de {1} à {2} km": ["Standard battery: {0} Wh · range {1} to {2} km", "Batería de serie: {0} Wh · autonomía de {1} a {2} km", "Serienakku: {0} Wh · Reichweite {1} bis {2} km", "Standaardaccu: {0} Wh · bereik {1} tot {2} km"],
+"Batterie de série : {0} Wh · autonomie jusqu'à {1} km": ["Standard battery: {0} Wh · range up to {1} km", "Batería de serie: {0} Wh · autonomía de hasta {1} km", "Serienakku: {0} Wh · Reichweite bis {1} km", "Standaardaccu: {0} Wh · bereik tot {1} km"],
+"Autonomie annoncée par le constructeur, selon l'assistance, le poids transporté, le relief et le vent.": ["Range stated by the manufacturer; it depends on the assistance level, the load, the terrain and the wind.", "Autonomía indicada por el fabricante, según la asistencia, el peso transportado, el relieve y el viento.", "Herstellerangabe; abhängig von Unterstützungsstufe, Last, Gelände und Wind.", "Bereik volgens de fabrikant, afhankelijk van de ondersteuning, het gewicht, het terrein en de wind."],
+"Nous recommandons une batterie d'au moins {0} à {1} Wh.": ["We recommend a battery of at least {0} to {1} Wh.", "Recomendamos una batería de al menos {0} a {1} Wh.", "Wir empfehlen einen Akku mit mindestens {0} bis {1} Wh.", "Wij raden een accu van minstens {0} tot {1} Wh aan."],
+"Pour cela, choisissez une batterie plus grande dans les équipements ci-dessous.": ["To get there, choose a larger battery in the equipment below.", "Para ello, elija una batería más grande en el equipamiento de abajo.", "Wählen Sie dazu unten bei der Ausstattung einen größeren Akku.", "Kies daarvoor hieronder bij de uitrusting een grotere accu."],
+"Baroudeur, compact et pliable. Freins hydrauliques et garde-boue de série.": ["Rugged, compact and foldable. Hydraulic brakes and mudguards as standard.", "Aventurera, compacta y plegable. Frenos hidráulicos y guardabarros de serie.", "Robust, kompakt und faltbar. Hydraulische Bremsen und Schutzbleche serienmäßig.", "Stoer, compact en opvouwbaar. Hydraulische remmen en spatborden standaard."],
+"Le fat bike tout terrain, panier et porte-bagages d'origine.": ["The all-terrain fat bike, with front basket and rear rack as standard.", "El fat bike todoterreno, con cesta y portaequipajes de serie.", "Das Fatbike für jedes Gelände, mit Korb und Gepäckträger ab Werk.", "De fatbike voor elk terrein, met mand en bagagedrager standaard."],
 "Coloris": [
 "Colours",
 "Colores",
@@ -2465,7 +2472,7 @@ const BASE_MODELS=[
   mk('gorille-kong','Gorille Kong','Gorille Cycles','Fatbike',167,true,'Le fatbike où l\'électrique devient super facile.'),
   mk('gorille-bambino','Gorille Bambino','Gorille Cycles','Fatbike pliable',140,true,'Le 3-en-1 qui rentre dans un coffre. Jusqu\'à 2 enfants à l\'arrière.'),
   mk('gorille-easy','Gorille Easy','Gorille Cycles','Fatbike',152,true,'Le fat bike tout terrain, panier et porte-bagages d\'origine.'),
-  mk('gorille-baby','Gorille Baby Gorille','Gorille Cycles','Fatbike pliable',120,false,'Baroudeur, compact et pliable.'),
+  mk('gorille-baby','Gorille Baby Gorille','Gorille Cycles','Fatbike pliable',107,false,'Baroudeur, compact et pliable. Freins hydrauliques et garde-boue de série.'),
   mk('gorille-retro','Gorille Rétro Gorille','Gorille Cycles','Cruiser rétro',157,true,'Le style moto des années 30.')
 ];
 /* Coloris par modèle (catalogue v49 du 19/11/2026) : « selon fabricant et année, sous réserve de disponibilité à la commande » */
@@ -2480,6 +2487,13 @@ const NO_SHORT=['gorille-male','gorille-lady'];
 const applyShort=m=>NO_SHORT.includes(m.id)?{...m,short:false,trial:false}:settings().modelsV==='v55'?m:{...m,short:SHORT_SET.includes(m.id),trial:SHORT_SET.includes(m.id)};
 const MODEL_ORDER=['ritmic-yuvy-3','ritmic-duo','ritmic-jumbo','tarran-l1h','tarran-t1-pro','gorille-bambino','gorille-cargorille','gorille-kong','gorille-easy','gorille-baby','gorille-retro'];
 const modelRank=id=>{const i=MODEL_ORDER.indexOf(id);return i<0?99:i};
+/* Batterie de série et autonomie annoncées par les constructeurs (catalogue v57, PDF Gorille 2025, devis Gorille du 23/12/2026) */
+const BATT={'ritmic-yuvy-3':[614,0,62],'ritmic-duo':[691,0,75],'ritmic-jumbo':[691,0,75],'tarran-t1-pro':[708,0,100],'gorille-cargorille':[720,25,60],'gorille-kong':[720,40,120],'gorille-bambino':[410,15,40],'gorille-easy':[720,40,90],'gorille-baby':[410,15,40],'gorille-retro':[730,45,100]};
+const BATT_REC=[650,700];
+function battCard(m,list){const b=BATT[m.id];if(!b)return '';
+  const line=b[1]?`Batterie de série : ${b[0]} Wh · autonomie de ${b[1]} à ${b[2]} km`:`Batterie de série : ${b[0]} Wh · autonomie jusqu'à ${b[2]} km`;
+  const up=b[0]<BATT_REC[0]&&list.some(e=>/batterie/i.test(e.name||''));
+  return `<div class="note stack" style="gap:4px"><div><b>${line}</b></div><div>Autonomie annoncée par le constructeur, selon l'assistance, le poids transporté, le relief et le vent.</div><div>Nous recommandons une batterie d'au moins ${BATT_REC[0]} à ${BATT_REC[1]} Wh.</div>${up?'<div>Pour cela, choisissez une batterie plus grande dans les équipements ci-dessous.</div>':''}</div>`}
 const REMOVED_MODELS=['jean-fourche-jean-2','gorille-cadet'];
 const ac=(id,name,o)=>Object.assign({id,name,buy:null,week:null,weekend:null,lldMonthly:null,active:true},o);
 const BASE_ACCESSORIES=[
@@ -3163,6 +3177,7 @@ function stepEq(){
   <div class="card stack"><div class="mrow">${photo(m.id)}<div><h3>${esc(m.name)}</h3><div class="muted">${esc(m.category||'')}</div><div class="price">${eurc(q.base)}<small class="muted"> / mois sur ${q.months} mois, pack haute sécurité inclus</small></div></div></div></div>
   <div class="durpick" role="group" aria-label="Durée de location">${LLD_DUR.map(d=>`<button type="button" data-act="pickMonths" data-m="${d}" aria-pressed="${q.months===d}"><b>${d} mois</b><span>${eurc(lldPrice(m,d))}</span>${lldOnline(d)?'':'<small>Sur demande</small>'}</button>`).join('')}</div>
   ${colCard}
+  ${battCard(m,list)}
   <div class="note">Chaque équipement s'ajoute à votre loyer mensuel pendant toute la durée du contrat (prix indiqués pour ${q.months} mois, la durée choisie). Choisissez ceux qui vous simplifient la vie, ou continuez sans.</div>
   ${list.length?`<div class="eqlist">${list.map(row).join('')}</div>`:`<div class="card muted">Aucun équipement complémentaire n'est proposé pour ce vélo. Passez à l'étape suivante.</div>`}
   ${f.err?`<div class="err">${esc(f.err)}</div>`:''}
