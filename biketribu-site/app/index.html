@@ -2464,19 +2464,19 @@ const BASE_MODELS=[
   mk('gorille-cargorille','Gorille Cargorille','Gorille Cycles','Fatbike cargo',179,true,'La grande capacité, assemblée à Hossegor. 2 enfants à l\'arrière.'),
   mk('gorille-kong','Gorille Kong','Gorille Cycles','Fatbike',167,true,'Le fatbike où l\'électrique devient super facile.'),
   mk('gorille-bambino','Gorille Bambino','Gorille Cycles','Fatbike pliable',140,true,'Le 3-en-1 qui rentre dans un coffre. Jusqu\'à 2 enfants à l\'arrière.'),
-  mk('gorille-easy','Gorille Easy','Gorille Cycles','Fatbike',152,false,'Le fat bike tout terrain, panier et porte-bagages d\'origine.'),
+  mk('gorille-easy','Gorille Easy','Gorille Cycles','Fatbike',152,true,'Le fat bike tout terrain, panier et porte-bagages d\'origine.'),
   mk('gorille-baby','Gorille Baby Gorille','Gorille Cycles','Fatbike pliable',120,false,'Baroudeur, compact et pliable.'),
   mk('gorille-retro','Gorille Rétro Gorille','Gorille Cycles','Cruiser rétro',157,true,'Le style moto des années 30.')
 ];
 /* Coloris par modèle (catalogue v49 du 19/11/2026) : « selon fabricant et année, sous réserve de disponibilité à la commande » */
 const _DUO=['Gris Charbon','Jaune Ambré'],_CRU=['Kaki','Bleu','Argent'];
-const MODEL_COLORS={'ritmic-yuvy-3':['Vert Oxford','Lilas','Bleu Ciel'],'ritmic-duo':_DUO,'ritmic-jumbo':_DUO,'tarran-t1-pro':['Argent Stardust et noir'],'tarran-l1h':['Sable'],'gorille-cargorille':['Noir','Blanc'],'gorille-kong':['Noir'],'gorille-bambino':['Jaune','Kaki','Rose','Blanc'],'gorille-easy':['Vert olive','Noir','Blanc'],'gorille-baby':['Bleu','Beige','Kaki'],'gorille-retro':['Noir','Blanc']};
+const MODEL_COLORS={'ritmic-yuvy-3':['Vert Oxford','Lilas','Bleu Ciel'],'ritmic-duo':_DUO,'ritmic-jumbo':_DUO,'tarran-t1-pro':['Argent Stardust et noir'],'tarran-l1h':['Sable'],'gorille-cargorille':['Noir','Blanc'],'gorille-kong':['Noir'],'gorille-bambino':['Jaune','Kaki','Rose','Blanc'],'gorille-easy':['Kaki','Sable'],'gorille-baby':['Bleu','Beige','Kaki'],'gorille-retro':['Noir','Blanc']};
 const COLOR_HEX={'vert olive':'#6b6e3f','vert oxford':'#3d5a45','lilas':'#b9a2d6','bleu ciel':'#8ec5ea','gris charbon':'#44484d','blanc perle':'#f3efe6','jaune ambre':'#e0a526','argent stardust et noir':'#9aa0a6','gris beige':'#b8ab9b','sable':'#d9c29a','noir':'#1c1f22','blanc':'#fbfaf7','kaki':'#78794f','jaune':'#f2c230','rose':'#f0a3b8','aqua':'#4fc3c7','rouge':'#c9302c','orange':'#ee7d22','bleu':'#2a6fc1','beige':'#d8c7a5','argent':'#c3c7cc'};
 const colorsOf=m=>{const c=m&&(MODEL_COLORS[m.id]||m.colors);return Array.isArray(c)?c:[]};
 const colorKey=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const dot=n=>`<i class="cdot" style="background:${COLOR_HEX[colorKey(n)]||'#ccc'}" title="${esc(n)}"></i>`;
-const SHORT_SET=['ritmic-yuvy-3','ritmic-jumbo','tarran-t1-pro','tarran-l1h','gorille-bambino','gorille-cargorille','gorille-kong','gorille-retro'];
-const NO_SHORT=['gorille-male','gorille-lady','gorille-easy'];
+const SHORT_SET=['ritmic-yuvy-3','ritmic-jumbo','tarran-t1-pro','tarran-l1h','gorille-bambino','gorille-cargorille','gorille-kong','gorille-retro','gorille-easy'];
+const NO_SHORT=['gorille-male','gorille-lady'];
 const applyShort=m=>NO_SHORT.includes(m.id)?{...m,short:false,trial:false}:settings().modelsV==='v55'?m:{...m,short:SHORT_SET.includes(m.id),trial:SHORT_SET.includes(m.id)};
 const MODEL_ORDER=['ritmic-yuvy-3','ritmic-duo','ritmic-jumbo','tarran-l1h','tarran-t1-pro','gorille-bambino','gorille-cargorille','gorille-kong','gorille-easy','gorille-baby','gorille-retro'];
 const modelRank=id=>{const i=MODEL_ORDER.indexOf(id);return i<0?99:i};
