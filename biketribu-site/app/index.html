@@ -145,6 +145,8 @@ canvas.sig{width:100%;height:140px;border:1.5px dashed var(--muted);border-radiu
 .cmp td.y{color:#1f8a4c;font-weight:800;background:rgba(60,170,110,.12)}
 .cmp td.n{color:#aab3c2}
 .cmpnotes{margin:0;padding-left:18px;display:grid;gap:8px;font-size:.88rem}
+.cmp td,.cmp th.cmpbike{cursor:pointer}.cmp td:hover{outline:2px solid var(--brand);outline-offset:-2px}
+.cmp th.cmpbike{vertical-align:bottom;font-size:.75rem}.cmp th.cmpbike img{display:block;width:64px;height:48px;object-fit:contain;margin:0 auto 4px}
 .cmp th.off{opacity:.45}
 h2{color:var(--brand)}
 .ico{flex:none}
@@ -395,7 +397,7 @@ table.stk tr.off td{opacity:.6}
 .edopen{position:absolute;left:10px;bottom:6px;z-index:5;border:0;border-radius:99px;padding:4px 10px;font:700 .68rem var(--display);background:rgba(255,255,255,.85);color:var(--marine);cursor:pointer}
 #edbar2{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:9999;background:#2f4668;color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:6px;font-size:.8rem;max-width:min(560px,94vw)}
 #edbar2 div{display:flex;gap:6px;flex-wrap:wrap}#edbar2 button{border:0;border-radius:10px;padding:6px 10px;background:#fff;color:#2f4668;font-weight:600;cursor:pointer}#edbar2 small{color:#ffe08a}
-body.txmode .txed-on{outline:1px dashed rgba(226,120,40,.85);outline-offset:1px;cursor:text}body.txmode .txed-on:hover{background:rgba(255,224,138,.45)}
+body.txmode .txed-on{outline:1px dashed rgba(226,120,40,.85);outline-offset:1px;cursor:text}body .txed-del{opacity:.35;text-decoration:line-through}body.txmode .txed-on:hover{background:rgba(255,224,138,.45)}
 #txed{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}#txed .txbox{background:#fff;border-radius:16px;padding:16px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;color:#2f4668}#txed textarea{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid #ccd}#txed .row{display:flex;gap:8px;flex-wrap:wrap}
 .edbar{position:absolute;left:8px;right:8px;top:8px;z-index:20;background:rgba(255,255,255,.95);border-radius:16px;padding:8px 10px;box-shadow:0 6px 18px rgba(47,70,104,.3);display:flex;flex-direction:column;gap:4px;font-size:.72rem;color:var(--marine)}
 .edbar b{font:800 .85rem var(--display)}.edbar div{display:flex;gap:6px;flex-wrap:wrap}
@@ -2469,16 +2471,13 @@ function cgvText(lang){const r=(settings().company||{}).rcs,l=legalLang(lang);re
 const mk=(id,name,brand,category,lld,short,desc)=>({id,name,brand,category,lld,short:!!short,trial:!!short,active:true,desc});
 const BASE_MODELS=[
   mk('ritmic-yuvy-3','Ritmic Yuvy 3','Ritmic','Cargo compact',121,true,'La référence compacte du quotidien. Siège bébé en option.'),
-  mk('ritmic-duo','Ritmic Duo','Ritmic','Cargo biplace',132,false,'Le biplace avec clignotants.'),
   mk('ritmic-jumbo','Ritmic Jumbo','Ritmic','Cargo longtail',135,true,'Le longtail familial, kit enfant en option.'),
   mk('tarran-t1-pro','Tarran T1 Pro','Tarran','Cargo familial connecté',237,true,'Le vélo cargo familial devenu intelligent. 3 enfants, 220 kg max.'),
-  mk('tarran-l1h','Tarran L1H','Tarran','Cargo familial',126,true,'Conçu pour le cargo familial. Jusqu\'à 2 enfants.'),
   mk('gorille-cargorille','Gorille Cargorille','Gorille Cycles','Fatbike cargo',179,true,'La grande capacité, assemblée à Hossegor. 2 enfants à l\'arrière.'),
   mk('gorille-kong','Gorille Kong','Gorille Cycles','Fatbike',167,true,'Le fatbike où l\'électrique devient super facile.'),
   mk('gorille-bambino','Gorille Bambino','Gorille Cycles','Fatbike pliable',140,true,'Le 3-en-1 qui rentre dans un coffre. Jusqu\'à 2 enfants à l\'arrière.'),
   mk('gorille-easy','Gorille Easy','Gorille Cycles','Fatbike',152,true,'Le fat bike tout terrain, panier et porte-bagages d\'origine.'),
-  mk('gorille-baby','Gorille Baby Gorille','Gorille Cycles','Fatbike pliable',107,false,'Baroudeur, compact et pliable. Freins hydrauliques et garde-boue de série.'),
-  mk('gorille-retro','Gorille Rétro Gorille','Gorille Cycles','Cruiser rétro',157,true,'Le style moto des années 30.')
+  mk('gorille-baby','Gorille Baby Gorille','Gorille Cycles','Fatbike pliable',107,false,'Baroudeur, compact et pliable. Freins hydrauliques et garde-boue de série.')
 ];
 /* Coloris par modèle (catalogue v49 du 19/11/2026) : « selon fabricant et année, sous réserve de disponibilité à la commande » */
 const _DUO=['Gris Charbon','Jaune Ambré'],_CRU=['Kaki','Bleu','Argent'];
@@ -2487,8 +2486,8 @@ const COLOR_HEX={'vert olive':'#6b6e3f','vert oxford':'#3d5a45','lilas':'#b9a2d6
 const colorsOf=m=>{const c=m&&(MODEL_COLORS[m.id]||m.colors);return Array.isArray(c)?c:[]};
 const colorKey=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const dot=n=>`<i class="cdot" style="background:${COLOR_HEX[colorKey(n)]||'#ccc'}" title="${esc(n)}"></i>`;
-const SHORT_SET=['ritmic-yuvy-3','ritmic-jumbo','tarran-t1-pro','tarran-l1h','gorille-bambino','gorille-cargorille','gorille-kong','gorille-retro','gorille-easy'];
-const NO_SHORT=['gorille-male','gorille-lady'];
+const SHORT_SET=['ritmic-yuvy-3','ritmic-jumbo','tarran-t1-pro','gorille-bambino','gorille-cargorille','gorille-kong','gorille-easy'];
+const NO_SHORT=['gorille-male','gorille-lady','ritmic-duo','gorille-retro','tarran-l1h'];
 const applyShort=m=>NO_SHORT.includes(m.id)?{...m,short:false,trial:false}:settings().modelsV==='v55'?m:{...m,short:SHORT_SET.includes(m.id),trial:SHORT_SET.includes(m.id)};
 const MODEL_ORDER=['ritmic-yuvy-3','ritmic-duo','ritmic-jumbo','tarran-l1h','tarran-t1-pro','gorille-bambino','gorille-cargorille','gorille-kong','gorille-easy','gorille-baby','gorille-retro'];
 const modelRank=id=>{const i=MODEL_ORDER.indexOf(id);return i<0?99:i};
@@ -2520,7 +2519,7 @@ const BASE_ACCESSORIES=[
 function demoData(){
   return {
     promos:[{id:'EXEMPLE5',code:'EXEMPLE5',kind:'pct',value:5,host:'[EXEMPLE] Hébergeur test',commissionPct:10,active:true},{id:'EXEMPLE40',code:'EXEMPLE40',kind:'eurMonthly',value:40,active:true}],
-    stock:['ritmic-yuvy-3','ritmic-yuvy-3','gorille-bambino','gorille-easy','gorille-retro','ritmic-jumbo'].map((mid,i)=>({id:'ex'+i,modelId:mid,tag:'EX-'+pad(i+1),state:'dispo',note:'Vélo d\'exemple pour tester',lastService:''}))
+    stock:['ritmic-yuvy-3','ritmic-yuvy-3','gorille-bambino','gorille-easy','gorille-kong','ritmic-jumbo'].map((mid,i)=>({id:'ex'+i,modelId:mid,tag:'EX-'+pad(i+1),state:'dispo',note:'Vélo d\'exemple pour tester',lastService:''}))
   };
 }
 
@@ -2664,22 +2663,22 @@ function modelPrice(m,type,from){
   if(type==='jours')return m.short&&dayPriceOk()?upl(s.dayPrice,m):null;
   return null;
 }
-const CMP_IDS=['ritmic-yuvy-3','ritmic-duo','ritmic-jumbo','tarran-l1h','tarran-t1-pro','gorille-cargorille','gorille-kong','gorille-bambino','gorille-easy','gorille-baby','gorille-retro'];
-const CMP_SHORT=['Yuvy 3','Duo','Jumbo','L1H','T1 Pro','Cargorille','Kong','Bambino','Easy','Baby','Rétro'];
-const CMP_ALL=[0,1,2,3,4,5,6,7,8,9,10],CMP_R3=[0,1,2,3,4,5,7],CMP_R2=[2,3,4,5,7];
+const CMP_IDS=['ritmic-yuvy-3','ritmic-jumbo','tarran-t1-pro','gorille-cargorille','gorille-kong','gorille-bambino','gorille-easy','gorille-baby'];
+const CMP_SHORT=['Yuvy 3','Jumbo','T1 Pro','Cargorille','Kong','Bambino','Easy','Baby'];
+const CMP_ALL=[0,1,2,3,4,5,6,7],CMP_R3=[0,1,2,3,5],CMP_R2=[1,2,3,5];
 const CMP_ROWS=[
  {k:'1|0|0',l:'1 adulte',i:CMP_ALL,n:'Tous les modèles conviennent.'},
- {k:'2|0|0',l:'2 adultes',i:[0,1,2,3,4,5,7,8],n:'Les deux adultes sur le même vélo. Duo avec kit passager adulte (+3 €/mois).'},
+ {k:'2|0|0',l:'2 adultes',i:[0,1,2,3,5,6],n:'Les deux adultes sur le même vélo.'},
  {k:'1|1|0',l:'1 adulte + 1 bébé',i:CMP_ALL,n:'Siège enfant arrière Gruvy disponible sur tous les modèles.'},
- {k:'2|1|0',l:'2 adultes + 1 bébé',i:[0,1,4,5],n:''},
- {k:'1|0|1',l:'1 adulte + 1 enfant',i:[0,1,2,3,4,5,6,7,8],n:'Kong et Easy : enfant sur selle passager.'},
- {k:'1|1|1',l:'1 adulte + 1 enfant + 1 bébé',i:[0,1,2,3,4,5,6,7],n:'Un bébé en siège et un enfant sur selle. Kong : porte-bagage du bébé limité à 25 kg.'},
+ {k:'2|1|0',l:'2 adultes + 1 bébé',i:[0,2,3],n:''},
+ {k:'1|0|1',l:'1 adulte + 1 enfant',i:[0,1,2,3,4,5,6],n:'Kong et Easy : enfant sur selle passager.'},
+ {k:'1|1|1',l:'1 adulte + 1 enfant + 1 bébé',i:[0,1,2,3,4,5],n:'Un bébé en siège et un enfant sur selle. Kong : porte-bagage du bébé limité à 25 kg.'},
  {k:'1|0|2',l:'1 adulte + 2 enfants',i:CMP_R2,n:''},
  {k:'2|0|1',l:'2 adultes + 1 enfant',i:CMP_R2,n:''},
- {k:'1|0|3',l:'1 adulte + 3 enfants',i:[4],n:'Seul le T1 Pro est compatible.'},
- {k:'2|0|2',l:'2 adultes + 2 enfants',i:[4],n:'Seul le T1 Pro est compatible.'},
- {k:'1|3|0',l:'1 adulte + 3 bébés',i:[4],n:'Seul le T1 Pro est compatible.'},
- {k:'2|2|0',l:'2 adultes + 2 bébés',i:[4],n:'Seul le T1 Pro est compatible.'}];
+ {k:'1|0|3',l:'1 adulte + 3 enfants',i:[2],n:'Seul le T1 Pro est compatible.'},
+ {k:'2|0|2',l:'2 adultes + 2 enfants',i:[2],n:'Seul le T1 Pro est compatible.'},
+ {k:'1|3|0',l:'1 adulte + 3 bébés',i:[2],n:'Seul le T1 Pro est compatible.'},
+ {k:'2|2|0',l:'2 adultes + 2 bébés',i:[2],n:'Seul le T1 Pro est compatible.'}];
 function partyQ(p){const k=(p&&p.kids)||[];if(k.some(a=>a===''||a==null||isNaN(Number(a))))return null;const B=k.filter(a=>Number(a)<4).length,E=k.length-B,ad=Math.max(1,Number((p&&p.adults)||1));return{A:ad,ad,B,E}}
 function partyLabel(q){const s=[q.ad+(q.ad>1?' adultes':' adulte')];if(q.E)s.push(q.E+(q.E>1?' enfants':' enfant'));if(q.B)s.push(q.B+(q.B>1?' bébés':' bébé'));return s.join(' + ')}
 function cmpRow(A,B,E){return CMP_ROWS.find(r=>r.k===A+'|'+B+'|'+E)}
@@ -2912,7 +2911,7 @@ function ovDom(root){
   const T=uiDoc().texts||{},on=S.textEdit&&Store.isAdmin;if(!on&&!Object.keys(T).length)return;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.nodeName)||!/[A-Za-zÀ-ÿ]/.test(n.nodeValue)||(p.closest&&p.closest('.lang,[data-act=textEditOn],[data-act=switchView],.edbar')))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
   const ns=[];while(w.nextNode())ns.push(w.currentNode);
-  ns.forEach(n=>{const v=n.nodeValue,{key,toks}=ovKey(v);OV_ORIG.set(n,{key,toks});const o=T[key];if(o!=null){const l=v.match(/^\s*/)[0],r=v.match(/\s*$/)[0];n.nodeValue=l+ovFill(o,toks)+r}if(on&&n.parentNode.classList)n.parentNode.classList.add('txed-on')});
+  ns.forEach(n=>{const v=n.nodeValue,{key,toks}=ovKey(v);OV_ORIG.set(n,{key,toks});const o=T[key];if(o===''){const el=n.parentNode;if(on){el.classList.add('txed-del')}else{el.style.display='none'}}else if(o!=null){const l=v.match(/^\s*/)[0],r=v.match(/\s*$/)[0];n.nodeValue=l+ovFill(o,toks)+r}if(on&&n.parentNode.classList)n.parentNode.classList.add('txed-on')});
 }
 function edBar(){
   let b=document.getElementById('edbar2');
@@ -2923,16 +2922,18 @@ function edBar(){
   const nav=!!S.textNav;
   b.innerHTML=`<b>Mode Édition</b><span>${curLang()!=='fr'?'Passez en français (FR) pour modifier les textes.':nav?'Navigation : les clics ouvrent les pages.':'Cliquez sur un texte pour le modifier.'}</span><div><button type="button" data-ed="nav">${nav?'Modifier les textes':'Naviguer'}</button><button type="button" data-ed="lay">Déplacer les boutons de l'accueil</button><button type="button" data-ed="quit">Quitter</button></div>${S.edMsg?`<small>${esc(S.edMsg)}</small>`:''}`;
 }
+function orig0(o){return ovFill(o.key,o.toks)}
 function txEditor(node){
   const o=OV_ORIG.get(node);if(!o)return;
-  const T=uiDoc().texts||{},cur=node.nodeValue.trim(),orig=ovFill(o.key,o.toks);
+  const T=uiDoc().texts||{},cur=T[o.key]===''?orig0(o):node.nodeValue.trim(),orig=ovFill(o.key,o.toks);
   let d=document.getElementById('txed');if(!d){d=document.createElement('div');d.id='txed';document.body.appendChild(d)}
-  d.innerHTML=`<div class="txbox"><b>Modifier ce texte</b><small>Texte d'origine : ${esc(orig)}</small><textarea rows="4"></textarea><small>Les nombres (prix, dates, durées) sont calculés par l'appli : gardez-les tels quels pour qu'ils se mettent à jour.</small><div class="row"><button type="button" class="btn accent" data-tx="save">Enregistrer</button>${T[o.key]!=null?'<button type="button" class="btn" data-tx="reset">Revenir au texte d\'origine</button>':''}<button type="button" class="btn" data-tx="cancel">Annuler</button></div></div>`;
+  d.innerHTML=`<div class="txbox"><b>Modifier ce texte</b><small>Texte d'origine : ${esc(orig)}</small><textarea rows="4"></textarea><small>Les nombres (prix, dates, durées) sont calculés par l'appli : gardez-les tels quels pour qu'ils se mettent à jour.</small><div class="row"><button type="button" class="btn accent" data-tx="save">Enregistrer</button><button type="button" class="btn" data-tx="del">Supprimer ce texte</button>${T[o.key]!=null?'<button type="button" class="btn" data-tx="reset">Revenir au texte d\'origine</button>':''}<button type="button" class="btn" data-tx="cancel">Annuler</button></div></div>`;
   const ta=d.querySelector('textarea');ta.value=cur;ta.focus();
   d.onclick=e=>{const a=e.target.closest('[data-tx]');if(!a)return;const k=a.dataset.tx;
     if(k==='cancel'){d.remove();return}
     const texts={...(uiDoc().texts||{})};
     if(k==='reset')delete texts[o.key];
+    else if(k==='del')texts[o.key]='';
     else{let v=ta.value.replace(/\s+/g,' ').trim();if(!v){alertMsg('Le texte ne peut pas être vide.');return}
       o.toks.forEach((t,i)=>{const j=v.indexOf(t);if(j>=0)v=v.slice(0,j)+'{'+i+'}'+v.slice(j+t.length)});
       if(v===o.key)delete texts[o.key];else texts[o.key]=v}
@@ -3013,10 +3014,9 @@ function catalogView(){
     const ms=catModels(m=>m.lld!=null&&m.lld!=='');
     return `<div class="stack">${back}<h2>Longue durée 12-24-36 mois</h2>
     <button class="btn accent" data-act="catBook" data-t="lld">Configurer votre vélo</button>
-    <div class="note">Un seul loyer, tout compris : vélo, assurance, antivol, GPS et entretien. Dès ${eurc(Math.min(...ms.map(m=>lldPrice(m,36)).filter(v=>v!=null)))} par mois sur 36 mois, apport de ${eur(s.lldDeposit)} déduit.</div>
     <div class="card stack trialcta"><div class="row"><span class="ico-wrap">${ico('star',24)}</span><div class="grow"><h3>Pas encore sûr ?</h3><div class="muted">Essayez d'abord une semaine, du lundi au vendredi, à partir de ${eur(s.trialPrice)} TTC, remboursés sur vos loyers si vous rejoignez la tribu.</div></div></div>
      <button class="btn accent" data-act="catOpen" data-c="essai">Voir la semaine d'essai</button></div>
-    <div class="card stack"><h3>Offre détaillée</h3><div class="muted">Tous les vélos, équipements et tarifs de la location longue durée, dans notre catalogue complet.</div>
+    <div class="card stack"><h3>Offre détaillée</h3>
      <a class="btn" href="https://drive.google.com/file/d/10LcLi3P3M38gbQc3Z50VDmJ-OVvQfGo2/view" target="_blank" rel="noopener">Voir le catalogue détaillé</a></div>
     <div class="card stack helpcta" data-notr><h3>Je ne sais pas lequel choisir, aidez-moi</h3><div class="muted">Selon qui monte sur le vélo (adultes, enfants, bébé), certains modèles conviennent mieux que d'autres. Le tableau vous montre en un coup d'œil lesquels.</div>
      <button class="btn" data-act="catOpen" data-c="compat">Voir le tableau des compatibilités</button></div></div>`;
@@ -3030,7 +3030,6 @@ function catalogView(){
   if(S.cat==='compat')return compatView(back);
   const ms=catModels(m=>m.trial);
   return `<div class="stack">${back}<h2>Essai</h2>
-   <div class="note">Semaine d'essai à partir de ${eur(s.trialPrice)} TTC (Tarran T1 Pro : ${eur(upl(s.trialPrice,{id:'tarran-t1-pro'}))}). Du lundi au vendredi. Remboursés sur vos loyers si vous rejoignez la tribu pour 36 mois. Caution de ${cautionTxt(cautionOf('essai',null))} par empreinte bancaire, non débitée, la veille du départ.</div>
    ${ms.length?catGrid(ms,'essai'):`<div class="card muted">Aucun vélo n'est proposé à l'essai pour le moment.</div>`}</div>`;
 }
 function catGrid(ms,kind){
@@ -3049,16 +3048,16 @@ function catCard(m,kind){
 
 function compatView(back){
   const cat=S.d.catalog,nm=id=>{const m=cat.find(x=>x.id===id);return m&&m.active!==false};
-  const head=CMP_IDS.map((id,i)=>`<th scope="col"${nm(id)?'':' class="off"'}>${CMP_SHORT[i]}</th>`).join('');
-  const rows=CMP_ROWS.map(r=>`<tr><th scope="row">${esc(r.l)}</th>${CMP_IDS.map((id,i)=>`<td class="${r.i.includes(i)?'y':'n'}">${r.i.includes(i)?'✓':'–'}</td>`).join('')}</tr>`).join('');
+  const head=CMP_IDS.map((id,i)=>`<th scope="col" class="cmpbike${nm(id)?'':' off'}" data-act="cmpGo" data-id="${id}">${IMG[id]?`<img src="${IMG[id]}" alt="">`:''}<span>${CMP_SHORT[i]}</span></th>`).join('');
+  const rows=CMP_ROWS.map(r=>`<tr><th scope="row">${esc(r.l)}</th>${CMP_IDS.map((id,i)=>`<td class="${r.i.includes(i)?'y':'n'}" data-act="cmpGo" data-id="${id}" title="Voir ce vélo">${r.i.includes(i)?'✓':'–'}</td>`).join('')}</tr>`).join('');
   const notes=CMP_ROWS.filter(r=>r.n&&r.k!=='1|0|0').map(r=>`<li><b>${esc(r.l)}</b> : ${esc(r.n)}</li>`).join('');
-  return `<div class="stack" data-notr><button class="linkback" data-act="${S.cat==='compat'&&S.compatFrom==='lld'?'catOpen':'catBack'}" data-c="lld">← ${S.compatFrom==='lld'?'Longue durée 36 mois':'Catalogue'}</button><h2>Quel vélo pour qui ?</h2>
-  <div class="muted">Une case cochée signifie que le modèle convient à la composition. « 2 adultes » signifie que les deux adultes montent sur le même vélo. Bébé : moins de 4 ans. Enfant : 4 ans et plus.</div>
+  return `<div class="stack" data-notr><button class="linkback" data-act="${S.cat==='compat'&&S.compatFrom==='lld'?'catOpen':'catBack'}" data-c="lld">← ${S.compatFrom==='lld'?'Longue durée':'Catalogue'}</button><h2>Quel vélo pour qui ?</h2>
+  <div class="muted">Une case cochée signifie que le modèle convient à la composition. Touchez une case ou une photo pour voir le vélo. « 2 adultes » signifie que les deux adultes montent sur le même vélo. Bébé : moins de 4 ans. Enfant : 4 ans et plus.</div>
   <div class="cmpwrap"><table class="cmp"><thead><tr><th scope="col">Qui roule ?</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
   <div class="card stack"><h3>À savoir</h3><ul class="cmpnotes">${notes}</ul></div>
   <button class="btn accent" data-act="ctab" data-t="book">Réserver mon vélo</button></div>`;
 }
-const EMP_MODELS=['ritmic-yuvy-3','ritmic-jumbo','tarran-l1h','tarran-t1-pro','gorille-bambino','gorille-cargorille'];
+const EMP_MODELS=['ritmic-yuvy-3','ritmic-jumbo','tarran-t1-pro','gorille-bambino','gorille-cargorille'];
 /* ========== État et rendu ========== */
 const S={d:{catalog:[],accessories:[],equip:[],promos:[],stock:[],slots:[],events:[],settings:{},bookings:[],applications:[],fleet:[]},loaded:{},
   view:'client',ctab:'home',cat:'',pl:{},atab:'dash',stk:'bikes',stkModel:'',plan:'week',planOff:0,modal:null,flow:null,dbError:'',seen:0,filter:'tous',billMonth:todayISO().slice(0,7),busy:false};
@@ -3141,13 +3140,13 @@ function step1(){
     lld:`<div class="note">Un seul loyer pour le vélo, assurance et boîtier GPS compris, et le pack haute sécurité : antivol à alarme, abonnement GPS et entretien. Durée de 12, 24 ou 36 mois, à choisir ci-dessous : les prix s'ajustent en direct. Apport initial de ${eur(s.lldDeposit)} TTC à la commande, réparti sur la durée du contrat et déjà déduit des loyers affichés. Votre vélo est livré à domicile environ un mois après l'apport. Garantie de ${eur(s.cautionLLD)} au plus : aucune somme n'est bloquée. À la commande, vous enregistrez une carte bancaire, débitée seulement sur justificatif et après information par e-mail (franchise, dommage non couvert, pièce manquante, retard).</div>`,
     essai:`<div class="note">Semaine d'essai à partir de ${eur(s.trialPrice)} TTC, du lundi au vendredi (en juillet et août, selon la disponibilité de la flotte). 2 casques, cadenas haute sécurité et assurance inclus. Remboursés sur vos loyers si vous rejoignez la tribu pour 36 mois. Caution par empreinte bancaire, non débitée.</div>`,
     weekend:`<div class="note">Week-end à ${eur(s.weekend)} TTC par vélo, dès le vendredi soir. 2 casques, cadenas haute sécurité et assurance inclus. Caution par empreinte bancaire, non débitée.</div>`,
-    jours:`<div class="note">Week-end dès le vendredi soir (vendredi, samedi, dimanche). Minimum 2 jours. 2 casques, cadenas haute sécurité et assurance inclus. Caution par empreinte bancaire, non débitée.</div>`,
+    jours:``,
     semaine:`<div class="note">Semaine à ${eur(s.weekLow)} TTC par vélo, ${eur(s.weekHigh)} TTC en juillet et août (à la semaine uniquement en juillet et août). 2 casques, cadenas haute sécurité et assurance inclus. Caution par empreinte bancaire, non débitée.</div>`}[f.type];
   const labelDate=f.type==='lld'?'Date de mise à disposition souhaitée':'Date de début'+(f.type==='weekend'?' (un vendredi)':f.type==='essai'?' (un lundi)':f.type==='jours'?'':'');
   const seg=`<div class="seg">${Object.entries(TYPES).filter(([k])=>k!=='weekend'&&k!=='semaine'&&(curLang()==='fr'||(k!=='lld'&&k!=='essai'))).map(([k,t])=>`<button data-act="setType" data-t="${k}" aria-pressed="${f.type===k}"><b>${esc(t.label)}</b><span class="muted">${esc(t.sub)}</span></button>`).join('')}</div>`;
   if(f.type==='lld')return `<div class="stephead"><i>1</i> Choisissez votre vélo</div>
   ${seg}
-  <div class="card stack"><h3>Durée de location</h3><div class="durpick" role="group" aria-label="Durée de location">${LLD_DUR.map(d=>`<button type="button" data-act="pickMonths" data-m="${d}" aria-pressed="${lldMo(f)===d}"><b>${d} mois</b>${lldOnline(d)?'':'<small>Sur demande</small>'}</button>`).join('')}</div><div class="muted">Prix par mois sans équipement, apport de ${eur(s.lldDeposit)} déjà déduit. Ils changent selon la durée choisie.</div></div>
+  <div class="card stack"><h3>Durée de location</h3><div class="durpick" role="group" aria-label="Durée de location">${LLD_DUR.map(d=>`<button type="button" data-act="pickMonths" data-m="${d}" aria-pressed="${lldMo(f)===d}"><b>${d} mois</b>${lldOnline(d)?'':'<small>Sur demande</small>'}</button>`).join('')}</div></div>
   <div class="stack">${offered.length?offered.map(m=>modelCard(m,true,'')).join(''):`<div class="card muted">Aucun vélo n'est proposé pour cette formule pour le moment.</div>`}</div>`;
   return `<div class="stephead"><i>1</i> Choisissez votre formule</div>
   ${seg}
@@ -3845,6 +3844,7 @@ const ACT={
   ctab(d){S.pz=false;S.ctab=d.t;if(d.t!=='catalog')S.cat='';S.pl={};if(d.t==='notif'){S.seen=Date.now();try{localStorage.setItem('bt-seen',String(S.seen))}catch(e){}}rerender();window.scrollTo(0,0)},
   lang(d){if(!LANGS.some(x=>x[0]===d.l))return;S.lang=d.l;try{localStorage.setItem('bt_lang',d.l)}catch(e){}rerender()},
   catOpen(d){S.compatFrom=d.c==='compat'?'lld':'';S.cat=(curLang()!=='fr'&&d.c!=='short')?'short':d.c;S.pl={};rerender();window.scrollTo(0,0)},
+  cmpGo(d){const h='#configurer-'+d.id;if(location.hash===h)applyHash();else location.hash=h},
   compatOpen(){S.compatFrom='';S.ctab='catalog';S.cat='compat';S.pl={};rerender();window.scrollTo(0,0)},
   catBack(){S.cat='';rerender();window.scrollTo(0,0)},
   catBook(d){const f=S.flow;if(f.doneId)S.flow=newFlow();const g=S.flow;g.type=(curLang()!=='fr'&&(d.t==='lld'||d.t==='essai'))?'jours':d.t;g.from='';g.modelId='';g.accs=[];g.err='';g.step=1;g.pref=d.id;S.ctab='book';rerender();window.scrollTo(0,0)},
