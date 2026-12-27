@@ -2193,6 +2193,7 @@ const TR={
 "Pour cela, choisissez une batterie plus grande dans les équipements ci-dessous.": ["To get there, choose a larger battery in the equipment below.", "Para ello, elija una batería más grande en el equipamiento de abajo.", "Wählen Sie dazu unten bei der Ausstattung einen größeren Akku.", "Kies daarvoor hieronder bij de uitrusting een grotere accu."],
 "Baroudeur, compact et pliable. Freins hydrauliques et garde-boue de série.": ["Rugged, compact and foldable. Hydraulic brakes and mudguards as standard.", "Aventurera, compacta y plegable. Frenos hidráulicos y guardabarros de serie.", "Robust, kompakt und faltbar. Hydraulische Bremsen und Schutzbleche serienmäßig.", "Stoer, compact en opvouwbaar. Hydraulische remmen en spatborden standaard."],
 "Le fat bike tout terrain, panier et porte-bagages d'origine.": ["The all-terrain fat bike, with front basket and rear rack as standard.", "El fat bike todoterreno, con cesta y portaequipajes de serie.", "Das Fatbike für jedes Gelände, mit Korb und Gepäckträger ab Werk.", "De fatbike voor elk terrein, met mand en bagagedrager standaard."],
+"Semaine (7 jours) : {0} jour(s) en juillet-août, {1} jour(s) hors saison": ["Week (7 days): {0} day(s) in July-August, {1} day(s) off-season", "Semana (7 días): {0} día(s) en julio-agosto, {1} día(s) fuera de temporada", "Woche (7 Tage): {0} Tag(e) im Juli-August, {1} Tag(e) in der Nebensaison", "Week (7 dagen): {0} dag(en) in juli-augustus, {1} dag(en) buiten het seizoen"],
 "Coloris": [
 "Colours",
 "Colores",
@@ -2585,7 +2586,14 @@ function daysOf(f){return Math.max(2,Math.min(30,Number(f.days)||2))}
 function courtLines(m,from,n){
   const P=v=>Math.ceil(upl(Number(v)||0,m)),s=settings(),L=[];
   const ds=[];for(let i=0;i<n;i++)ds.push(addDays(from,i));
-  if(ds.some(isHigh)){
+  if(ds.some(isHigh)&&!ds.every(isHigh)){
+    /* Thibaud 27/12/2026 : location à cheval sur deux périodes = chaque jour au tarif de sa période.
+       Semaine : chaque jour vaut 1/7 de la semaine de sa période ; au-delà de 7 jours, jour supplémentaire de sa période. */
+    const w=ds.slice(0,7),h=w.filter(isHigh).length,x=ds.slice(7),xh=x.filter(isHigh).length,xl=x.length-xh;
+    L.push(['Semaine (7 jours) : '+h+' jour(s) en juillet-août, '+(w.length-h)+' jour(s) hors saison',P((s.weekHigh*h+s.weekLow*(w.length-h))/7)]);
+    if(xh)L.push([xh+' jour(s) supplémentaire(s) à '+eur(P(s.extraDayHigh)),xh*P(s.extraDayHigh)]);
+    if(xl)L.push([xl+' jour(s) supplémentaire(s) à '+eur(P(s.extraDay)),xl*P(s.extraDay)]);
+  }else if(ds.some(isHigh)){
     L.push(['Semaine (7 jours)',P(s.weekHigh)]);
     if(n>7)L.push([(n-7)+' jour(s) supplémentaire(s) à '+eur(P(s.extraDayHigh)),(n-7)*P(s.extraDayHigh)]);
   }else if(n>=7){
@@ -2763,7 +2771,7 @@ function quote(f){
     if(promo){promoMonthly=Math.min(ceil(promo.value),monthly);monthly=r2(monthly-promoMonthly)}
     first=r2(ceil(s.lldDeposit)+monthly+accBuy);
   }else{
-    base=type==='jours'?joursBase(m,f.from,extra):ceil(modelPrice(m,type,f.from)||0)+extra*ceil(extraRate(f.from,m))+(trialExt?ceil(trialExtPrice(m)):0);
+    base=type==='jours'?joursBase(m,f.from,extra):type==='semaine'?joursBase(m,f.from,7+extra):ceil(modelPrice(m,type,f.from)||0)+extra*ceil(extraRate(f.from,m))+(trialExt?ceil(trialExtPrice(m)):0);
     accShort=accs.reduce((t,a)=>t+accShortPrice(a,type,f.from,extra),0);
     first=base+accShort;
   }
@@ -3240,9 +3248,9 @@ function recap(q,m){
     if(S.flow.color)lines.push(['Coloris',S.flow.color]);
     q.accs.forEach(a=>{if(a.buy!=null&&a.buy!=='')lines.push([a.name+' (achat)','+'+eur(a.buy)])});
   }else{
-    if(f.type==='jours'){lines.push([m.name,'']);courtLines(m,f.from,q.extra).forEach(x=>lines.push([x[0],eur(x[1])]))}
+    if(f.type==='jours'||f.type==='semaine'){lines.push([m.name,'']);courtLines(m,f.from,f.type==='semaine'?7+q.extra:q.extra).forEach(x=>lines.push([x[0],eur(x[1])]))}
     else lines.push([m.name,eur(ceil(modelPrice(m,f.type,f.from)))]);
-    if(q.extra&&f.type!=='jours')lines.push([q.extra+' jour(s) supplémentaire(s)','+'+eur(q.extra*ceil(extraRate(f.from,m)))]);
+    if(q.extra&&f.type!=='jours'&&f.type!=='semaine')lines.push([q.extra+' jour(s) supplémentaire(s)','+'+eur(q.extra*ceil(extraRate(f.from,m)))]);
     if(q.trialExt)lines.push(['Prolongation avec le week-end','+'+eur(ceil(trialExtPrice(m)))]);
     q.accs.forEach(a=>{const v=accShortPrice(a,f.type,f.from,q.extra);lines.push([a.name,v?'+'+eur(v):'Offert'])});
   }

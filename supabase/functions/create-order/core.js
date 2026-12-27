@@ -58,7 +58,14 @@ function daysOf(f){return Math.max(2,Math.min(30,Number(f.days)||2))}
 function courtLines(m,from,n){
   const P=v=>Math.ceil(upl(Number(v)||0,m)),s=settings(),L=[];
   const ds=[];for(let i=0;i<n;i++)ds.push(addDays(from,i));
-  if(ds.some(isHigh)){
+  if(ds.some(isHigh)&&!ds.every(isHigh)){
+    /* Thibaud 27/12/2026 : location à cheval sur deux périodes = chaque jour au tarif de sa période.
+       Semaine : chaque jour vaut 1/7 de la semaine de sa période ; au-delà de 7 jours, jour supplémentaire de sa période. */
+    const w=ds.slice(0,7),h=w.filter(isHigh).length,x=ds.slice(7),xh=x.filter(isHigh).length,xl=x.length-xh;
+    L.push(['Semaine (7 jours) : '+h+' jour(s) en juillet-août, '+(w.length-h)+' jour(s) hors saison',P((s.weekHigh*h+s.weekLow*(w.length-h))/7)]);
+    if(xh)L.push([xh+' jour(s) supplémentaire(s) à '+eur(P(s.extraDayHigh)),xh*P(s.extraDayHigh)]);
+    if(xl)L.push([xl+' jour(s) supplémentaire(s) à '+eur(P(s.extraDay)),xl*P(s.extraDay)]);
+  }else if(ds.some(isHigh)){
     L.push(['Semaine (7 jours)',P(s.weekHigh)]);
     if(n>7)L.push([(n-7)+' jour(s) supplémentaire(s) à '+eur(P(s.extraDayHigh)),(n-7)*P(s.extraDayHigh)]);
   }else if(n>=7){
@@ -174,7 +181,7 @@ function quote(f){
     if(promo){promoMonthly=Math.min(ceil(promo.value),monthly);monthly=r2(monthly-promoMonthly)}
     first=r2(ceil(s.lldDeposit)+monthly+accBuy);
   }else{
-    base=type==='jours'?joursBase(m,f.from,extra):ceil(modelPrice(m,type,f.from)||0)+extra*ceil(extraRate(f.from,m))+(trialExt?ceil(trialExtPrice(m)):0);
+    base=type==='jours'?joursBase(m,f.from,extra):type==='semaine'?joursBase(m,f.from,7+extra):ceil(modelPrice(m,type,f.from)||0)+extra*ceil(extraRate(f.from,m))+(trialExt?ceil(trialExtPrice(m)):0);
     accShort=accs.reduce((t,a)=>t+accShortPrice(a,type,f.from,extra),0);
     first=base+accShort;
   }
