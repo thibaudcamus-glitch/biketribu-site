@@ -2581,7 +2581,7 @@ function daysOf(f){return Math.max(2,Math.min(30,Number(f.days)||2))}
 /* Courte durée (formule unique) : le prix découle de la durée et de la présence du week-end.
    - juillet / août : 7 jours minimum, semaine haute saison puis jour supplémentaire haute saison
    - hors saison, 7 jours et plus : semaine puis jour supplémentaire
-   - moins de 7 jours : si samedi et dimanche sont inclus, forfait week-end (couvre aussi le vendredi soir) + jours en plus au tarif jour supplémentaire ; sinon tarif jour ; jamais plus cher que la semaine */
+   - moins de 7 jours : si samedi et dimanche sont inclus, forfait week-end (couvre aussi le vendredi soir) + jours en plus au tarif jour supplémentaire ; sinon 2 jours au tarif jour + jours en plus au tarif jour supplémentaire ; jamais plus cher que la semaine */
 function courtLines(m,from,n){
   const P=v=>Math.ceil(upl(Number(v)||0,m)),s=settings(),L=[];
   const ds=[];for(let i=0;i<n;i++)ds.push(addDays(from,i));
@@ -2598,7 +2598,11 @@ function courtLines(m,from,n){
       const cov=dw.filter(d=>d===6||d===0||d===5).length,rest=n-cov;
       items.push(['Week-end, dès le vendredi soir',P(s.weekend)]);
       if(rest>0)items.push([rest+' jour(s) supplémentaire(s) à '+eur(P(s.extraDay)),rest*P(s.extraDay)]);
-    }else items.push([n+' jour(s) à '+eur(P(s.dayPrice)),n*P(s.dayPrice)]);
+    }else{
+      /* Thibaud 27/12/2026 : 2 jours au tarif jour, puis jours supplémentaires (ex. 5 jours = 2 × 50 + 3 × 30) */
+      const k=Math.min(n,2);items.push([k+' jour(s) à '+eur(P(s.dayPrice)),k*P(s.dayPrice)]);
+      if(n>k)items.push([(n-k)+' jour(s) supplémentaire(s) à '+eur(P(s.extraDay)),(n-k)*P(s.extraDay)]);
+    }
     const tot=items.reduce((t,x)=>t+x[1],0),cap=P(s.weekLow);
     if(tot>cap)items=[['Semaine (7 jours)',cap]];
     L.push(...items);
