@@ -393,6 +393,10 @@ table.stk tr.off td{opacity:.6}
 .pbox.ed:active,.spread button.ed:active{cursor:grabbing}
 .rz{position:absolute;right:-8px;bottom:-8px;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ambre);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:nwse-resize}
 .edopen{position:absolute;left:10px;bottom:6px;z-index:5;border:0;border-radius:99px;padding:4px 10px;font:700 .68rem var(--display);background:rgba(255,255,255,.85);color:var(--marine);cursor:pointer}
+#edbar2{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:9999;background:#2f4668;color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:6px;font-size:.8rem;max-width:min(560px,94vw)}
+#edbar2 div{display:flex;gap:6px;flex-wrap:wrap}#edbar2 button{border:0;border-radius:10px;padding:6px 10px;background:#fff;color:#2f4668;font-weight:600;cursor:pointer}#edbar2 small{color:#ffe08a}
+body.txmode .txed-on{outline:1px dashed rgba(226,120,40,.85);outline-offset:1px;cursor:text}body.txmode .txed-on:hover{background:rgba(255,224,138,.45)}
+#txed{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}#txed .txbox{background:#fff;border-radius:16px;padding:16px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:8px;color:#2f4668}#txed textarea{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid #ccd}#txed .row{display:flex;gap:8px;flex-wrap:wrap}
 .edbar{position:absolute;left:8px;right:8px;top:8px;z-index:20;background:rgba(255,255,255,.95);border-radius:16px;padding:8px 10px;box-shadow:0 6px 18px rgba(47,70,104,.3);display:flex;flex-direction:column;gap:4px;font-size:.72rem;color:var(--marine)}
 .edbar b{font:800 .85rem var(--display)}.edbar div{display:flex;gap:6px;flex-wrap:wrap}
 .edbar button{border:0;border-radius:99px;padding:6px 11px;font:700 .72rem var(--display);background:var(--marine);color:#fff;cursor:pointer}
@@ -2892,8 +2896,58 @@ function punchKey(){return S.ctab==='catalog'?(S.cat?'cat_'+S.cat:'cat'):S.ctab}
 
 /* ---- Mise en page de l'accueil (déplacer / redimensionner les bulles) ---- */
 const LAY_DEFAULT={"cat":{"x":3.1,"y":33.4,"s":1.18},"book":{"x":63.6,"y":33.1,"s":1.23},"mine":{"x":31.6,"y":54,"s":1},"emp":{"x":1.5,"y":70.7,"s":1},"al":{"x":60,"y":78.8,"s":1},"pbox":{"x":14.1,"y":86.6,"s":1.34}}; /* collez ici la config copiée pour la figer : {"cat":{"x":..,"y":..,"s":..},...} */
-let LAY=(function(){try{const j=localStorage.getItem('bt_home_layout');if(j)return JSON.parse(j)}catch(e){}return LAY_DEFAULT})();
-function saveLay(){try{if(LAY)localStorage.setItem('bt_home_layout',JSON.stringify(LAY));else localStorage.removeItem('bt_home_layout')}catch(e){}}
+/* 27/12/2026 : la mise en page est enregistrée pour tous dans settings/ui (layout) par l'équipe ; LAY_DEFAULT sert si rien n'est enregistré */
+let LAY=LAY_DEFAULT;
+function uiDoc(){return S.d.ui||{}}
+function saveLay(){}
+async function saveLayRemote(){if(!Store.isAdmin)return;const L=JSON.parse(layJson());await Store.set('settings','ui',{...uiDoc(),layout:L})}
+/* ---- Mode Édition (équipe, 27/12/2026) : textes de l'appli modifiables en cliquant dessus ----
+   Les textes modifiés sont enregistrés dans settings/ui (texts : texte d'origine → nouveau texte), en français.
+   Les nombres (prix, dates) restent ceux calculés par l'appli : {0}, {1}… dans le modèle. */
+const OV_ORIG=new WeakMap();
+function ovKey(v){const toks=[];const key=String(v).replace(/\s+/g,' ').trim().replace(TOK,t=>{toks.push(t);return '{'+(toks.length-1)+'}'});return {key,toks}}
+function ovFill(t,toks){return String(t).replace(/\{(\d+)\}/g,(_,i)=>toks[+i]!=null?toks[+i]:'')}
+function ovDom(root){
+  if(!root||curLang()!=='fr')return;
+  const T=uiDoc().texts||{},on=S.textEdit&&Store.isAdmin;if(!on&&!Object.keys(T).length)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.nodeName)||!/[A-Za-zÀ-ÿ]/.test(n.nodeValue)||(p.closest&&p.closest('.lang,[data-act=textEditOn],[data-act=switchView],.edbar')))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
+  const ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{const v=n.nodeValue,{key,toks}=ovKey(v);OV_ORIG.set(n,{key,toks});const o=T[key];if(o!=null){const l=v.match(/^\s*/)[0],r=v.match(/\s*$/)[0];n.nodeValue=l+ovFill(o,toks)+r}if(on&&n.parentNode.classList)n.parentNode.classList.add('txed-on')});
+}
+function edBar(){
+  let b=document.getElementById('edbar2');
+  const on=!!S.textEdit&&Store.isAdmin;
+  document.body.classList.toggle('txmode',on&&!S.textNav&&!S.edit&&curLang()==='fr');
+  if(!on){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='edbar2';document.body.appendChild(b)}
+  const nav=!!S.textNav;
+  b.innerHTML=`<b>Mode Édition</b><span>${curLang()!=='fr'?'Passez en français (FR) pour modifier les textes.':nav?'Navigation : les clics ouvrent les pages.':'Cliquez sur un texte pour le modifier.'}</span><div><button type="button" data-ed="nav">${nav?'Modifier les textes':'Naviguer'}</button><button type="button" data-ed="lay">Déplacer les boutons de l'accueil</button><button type="button" data-ed="quit">Quitter</button></div>${S.edMsg?`<small>${esc(S.edMsg)}</small>`:''}`;
+}
+function txEditor(node){
+  const o=OV_ORIG.get(node);if(!o)return;
+  const T=uiDoc().texts||{},cur=node.nodeValue.trim(),orig=ovFill(o.key,o.toks);
+  let d=document.getElementById('txed');if(!d){d=document.createElement('div');d.id='txed';document.body.appendChild(d)}
+  d.innerHTML=`<div class="txbox"><b>Modifier ce texte</b><small>Texte d'origine : ${esc(orig)}</small><textarea rows="4"></textarea><small>Les nombres (prix, dates, durées) sont calculés par l'appli : gardez-les tels quels pour qu'ils se mettent à jour.</small><div class="row"><button type="button" class="btn accent" data-tx="save">Enregistrer</button>${T[o.key]!=null?'<button type="button" class="btn" data-tx="reset">Revenir au texte d\'origine</button>':''}<button type="button" class="btn" data-tx="cancel">Annuler</button></div></div>`;
+  const ta=d.querySelector('textarea');ta.value=cur;ta.focus();
+  d.onclick=e=>{const a=e.target.closest('[data-tx]');if(!a)return;const k=a.dataset.tx;
+    if(k==='cancel'){d.remove();return}
+    const texts={...(uiDoc().texts||{})};
+    if(k==='reset')delete texts[o.key];
+    else{let v=ta.value.replace(/\s+/g,' ').trim();if(!v){alertMsg('Le texte ne peut pas être vide.');return}
+      o.toks.forEach((t,i)=>{const j=v.indexOf(t);if(j>=0)v=v.slice(0,j)+'{'+i+'}'+v.slice(j+t.length)});
+      if(v===o.key)delete texts[o.key];else texts[o.key]=v}
+    d.remove();guard(async()=>{await Store.set('settings','ui',{...uiDoc(),texts});S.edMsg='Texte enregistré pour tous.';rerender()})};
+}
+function alertMsg(m){S.edMsg=m;edBar()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('#edbar2 [data-ed]');
+  if(b){const k=b.dataset.ed;S.edMsg='';if(k==='quit'){S.textEdit=false;S.textNav=false;S.edit=false;location.hash='#accueil'}else if(k==='nav')S.textNav=!S.textNav;else if(k==='lay'){S.textNav=true;S.ctab='home';rerender();setTimeout(()=>ACT.edStart(),120);return}rerender();return}
+  if(!S.textEdit||S.textNav||S.edit||!Store.isAdmin||curLang()!=='fr')return;
+  if(!e.target.closest||!e.target.closest('#root'))return;
+  const el=e.target.closest('.txed-on');if(!el)return;
+  const n=[...el.childNodes].find(x=>x.nodeType===3&&/[A-Za-zÀ-ÿ]/.test(x.nodeValue));if(!n)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();txEditor(n);
+},true);
 function layApply(b,L){b.style.left=L.x+'%';b.style.top=L.y+'%';b.style.transform='scale(calc('+L.s+' * var(--f,1)))'}
 function layJson(){const o={};for(const k in LAY)o[k]={x:+LAY[k].x.toFixed(1),y:+LAY[k].y.toFixed(1),s:+LAY[k].s.toFixed(2)};return JSON.stringify(o)}
 (function(){let D=null;
@@ -3023,12 +3077,12 @@ function render(force){
   pendingRender=false;
   const showAdmin=S.view==='admin'&&Store.isAdmin;
   $('#root').innerHTML=
-    (showAdmin?`<header class="top"><img class="logoimg" src="${LOGO}" alt="" width="40" height="40"><div><div class="logo">Bike Tribu</div><small>Le vélo, tout simplement.</small></div><div class="sp"></div><button class="pill" data-act="switchView">Voir côté client</button></header>`:
-     `<header class="top lite${S.ctab==='home'?' homehdr':''}"><img class="logoimg" src="${LOGO}" alt="Bike Tribu" width="48" height="48"><div class="htx"><div class="logo">Bike Tribu</div><small>Le vélo, tout simplement.</small></div>${Store.mode==='local'?`<span class="demo" title="Les données restent sur cet appareil et ne sont pas partagées.">Démo</span>`:''}<div class="sp"></div>${S.ctab==='home'?langSwitch():''}${Store.isAdmin?`<button class="pill" data-act="switchView">Espace Bike Tribu</button>`:''}</header>`)+
+    (showAdmin?`<header class="top"><img class="logoimg" src="${LOGO}" alt="" width="40" height="40"><div><div class="logo">Bike Tribu</div><small>Le vélo, tout simplement.</small></div><div class="sp"></div><button class="pill" data-act="textEditOn">Mode Édition</button><button class="pill" data-act="switchView">Voir côté client</button></header>`:
+     `<header class="top lite${S.ctab==='home'?' homehdr':''}"><img class="logoimg" src="${LOGO}" alt="Bike Tribu" width="48" height="48"><div class="htx"><div class="logo">Bike Tribu</div><small>Le vélo, tout simplement.</small></div>${Store.mode==='local'?`<span class="demo" title="Les données restent sur cet appareil et ne sont pas partagées.">Démo</span>`:''}<div class="sp"></div>${S.ctab==='home'?langSwitch():''}${Store.isAdmin?`<button class="pill" data-act="textEditOn">Édition</button><button class="pill" data-act="switchView">Espace Bike Tribu</button>`:''}</header>`)+
     (S.dbError?`<div class="note" style="margin:8px 16px">Connexion à la base interrompue (${esc(S.dbError)}). Les données affichées peuvent être anciennes.</div>`:'')+
     (showAdmin?adminView():clientView()+sosView()+posterZoomView())+modalView();
   drawSignatures();
-  document.documentElement.lang=curLang();trDom($('#root'));
+  document.documentElement.lang=curLang();ovDom($('#root'));trDom($('#root'));edBar();
 }
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingRender)render()},50)});
 const raf=(()=>{let q=false;return()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;render()})}})();
@@ -3779,11 +3833,12 @@ function hostCommissions(){
 const rerender=()=>{pendingRender=false;render(true)};
 async function guard(fn){try{await fn()}catch(e){S.busy=false;const msg='Enregistrement impossible'+(e&&e.code==='invalid_argument'?' : droits insuffisants pour modifier ces données.':' ('+(e&&(e.code||e.message)||'erreur')+').');if(S.modal)S.modal.err=msg;else S.flow.err=msg;rerender()}}
 const ACT={
+  textEditOn(){S.view='client';S.modal=null;S.sos=null;S.ctab='home';S.textEdit=true;S.textNav=false;S.edMsg='';rerender();window.scrollTo(0,0)},
   posterZoom(){S.pz=true;rerender()},
   posterClose(){S.pz=false;rerender()},
   edStart(){const sc=document.querySelector('.scene');if(!sc)return;const rs=sc.getBoundingClientRect();if(!LAY)LAY={};document.querySelectorAll('.scene [data-k]').forEach(b=>{const k=b.dataset.k;if(LAY[k])return;const r=b.getBoundingClientRect();LAY[k]={x:(r.left-rs.left)/rs.width*100,y:(r.top-rs.top)/rs.height*100,s:1}});saveLay();S.edit=true;rerender()},
-  edDone(){S.edit=false;S.edShow=false;saveLay();rerender()},
-  edReset(){LAY=LAY_DEFAULT;saveLay();S.edit=false;S.edShow=false;rerender()},
+  edDone(){S.edit=false;S.edShow=false;guard(async()=>{await saveLayRemote();S.edMsg='Mise en page enregistrée pour tous.';rerender()})},
+  edReset(){LAY=LAY_DEFAULT;S.edit=false;S.edShow=false;guard(async()=>{if(Store.isAdmin){const {layout,...r}=uiDoc();await Store.set('settings','ui',r)}rerender()})},
   edCopy(){S.edShow=true;try{navigator.clipboard.writeText(layJson())}catch(e){}rerender()},
   posterNext(){const n=POSTERS.length;let k=Math.floor(Math.random()*n);if(n>1&&k===S.pl.poster)k=(k+1)%n;S.pl.poster=k;rerender()},
   switchView(){S.view=S.view==='admin'?'client':'admin';rerender()},
@@ -4117,7 +4172,7 @@ async function syncConfigV2(){
   const cols=['catalog','accessories','promos','stock','slots','events','bookings','applications','fleet','equip'];
   cols.forEach(col=>{Store.sub(col,rows=>{if(col==='catalog')rows=rows.map(applyShort).sort((a,b)=>modelRank(a.id)-modelRank(b.id));S.d[col]=rows;S.loaded[col]=true;raf()})});
   if(Store.isAdmin)Store.sub('incidents',rows=>{S.d.incidents=rows;raf()});
-  Store.sub('settings',rows=>{const m=rows.find(r=>r.id==='main');S.d.settings=m?(({id,...r})=>r)(m):{};raf()});
+  Store.sub('settings',rows=>{const m=rows.find(r=>r.id==='main');S.d.settings=m?(({id,...r})=>r)(m):{};const u=rows.find(r=>r.id==='ui');S.d.ui=u?(({id,...r})=>r)(u):{};if(!S.edit)LAY=(S.d.ui.layout&&Object.keys(S.d.ui.layout).length)?S.d.ui.layout:LAY_DEFAULT;raf()});
   if(Store.mode==='local'&&!Object.keys(Store.mem.catalog||{}).length){await seedBase();await seedDemo()}
   render();
   setTimeout(()=>ensureEquip().catch(()=>{}),1800);
@@ -4332,6 +4387,7 @@ function applyHash(){
     S.pz=false;S.ctab='book';S.pl={};
     if(m&&g.type==='lld')ACT.pickModel({id});else{rerender();window.scrollTo(0,0)}
   }catch(e){console.warn('lien direct',e)}};go();return}
+  if(h==='edition'){const go=()=>{if(!Store.isAdmin){S.view='admin';S.edMsg='';rerender();return}S.view='client';S.modal=null;S.sos=null;S.ctab='home';S.textEdit=true;S.textNav=false;S.edMsg='';rerender();window.scrollTo(0,0)};setTimeout(go,600);return}
   if(!r)return;
   try{
     S.view='client';S.modal=null;
