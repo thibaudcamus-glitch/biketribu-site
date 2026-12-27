@@ -2493,11 +2493,11 @@ const MODEL_ORDER=['ritmic-yuvy-3','ritmic-duo','ritmic-jumbo','tarran-l1h','tar
 const modelRank=id=>{const i=MODEL_ORDER.indexOf(id);return i<0?99:i};
 /* Batterie de série et autonomie annoncées par les constructeurs (catalogue v57, PDF Gorille 2025, devis Gorille du 23/12/2026) */
 const BATT={'ritmic-yuvy-3':[614,35,62],'ritmic-duo':[691,35,75],'ritmic-jumbo':[691,35,75],'tarran-t1-pro':[708,0,100],'gorille-cargorille':[720,25,60],'gorille-kong':[720,40,120],'gorille-bambino':[410,15,40],'gorille-easy':[720,40,90],'gorille-baby':[410,15,40],'gorille-retro':[730,45,100]};
-const BATT_REC=[650,700];
+const BATT_REC=[600,700]; /* 27/12/2026 : 600 Wh (texte modifié par Thibaud en mode Édition) */
 function battCard(m,list){const b=BATT[m.id];if(!b)return '';
   const line=b[1]?`Batterie de série : ${b[0]} Wh · autonomie de ${b[1]} à ${b[2]} km`:`Batterie de série : ${b[0]} Wh · autonomie jusqu'à ${b[2]} km`;
   const up=b[0]<BATT_REC[0]&&list.some(e=>/batterie/i.test(e.name||''));
-  return `<div class="note stack" style="gap:4px"><div><b>${line}</b></div><div>Autonomie annoncée par le constructeur, selon l'assistance, le poids transporté, le relief et le vent.</div><div>Nous recommandons une batterie d'au moins ${BATT_REC[0]} à ${BATT_REC[1]} Wh.</div>${up?'<div>Pour cela, choisissez une batterie plus grande dans les équipements ci-dessous.</div>':''}</div>`}
+  return `<div class="note stack" style="gap:4px"><div><b>${line}</b></div><div>Autonomie annoncée par le constructeur, selon l'assistance, le poids transporté, le relief et le vent.</div><div>Nous recommandons une batterie d'au moins ${BATT_REC[0]} à ${BATT_REC[1]} Wh.</div></div>`}
 const REMOVED_MODELS=['jean-fourche-jean-2','gorille-cadet'];
 const ac=(id,name,o)=>Object.assign({id,name,buy:null,week:null,weekend:null,lldMonthly:null,active:true},o);
 const BASE_ACCESSORIES=[
