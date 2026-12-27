@@ -2162,23 +2162,23 @@ const TR={
 "Eine Frage? Sprechen wir darüber",
 "Een vraag? Laten we praten"
 ],
-"Les réservations pour demain sont closes. Appelez Aurélie pour vérifier la disponibilité.": [
-"Bookings for tomorrow are closed. Call Aurélie to check availability.",
-"Las reservas para mañana están cerradas. Llame a Aurélie para comprobar la disponibilidad.",
-"Buchungen für morgen sind geschlossen. Rufen Sie Aurélie an, um die Verfügbarkeit zu prüfen.",
-"Reserveringen voor morgen zijn gesloten. Bel Aurélie om de beschikbaarheid te controleren."
+"Les réservations pour demain sont closes. Contactez-nous pour vérifier la disponibilité.": [
+"Bookings for tomorrow are closed. Contact us to check availability.",
+"Las reservas para mañana están cerradas. Contáctenos para comprobar la disponibilidad.",
+"Buchungen für morgen sind geschlossen. Kontaktieren Sie uns, um die Verfügbarkeit zu prüfen.",
+"Reserveringen voor morgen zijn gesloten. Neem contact met ons op om de beschikbaarheid te controleren."
 ],
-"Réservation pour le lendemain possible jusqu'à {0} h. Passé cette heure, appelez Aurélie pour vérifier la disponibilité.": [
-"Booking for the next day is possible until {0}:00. After that, call Aurélie to check availability.",
-"Se puede reservar para el día siguiente hasta las {0} h. Pasada esa hora, llame a Aurélie para comprobar la disponibilidad.",
-"Eine Buchung für den Folgetag ist bis {0} Uhr möglich. Danach rufen Sie bitte Aurélie an, um die Verfügbarkeit zu prüfen.",
-"Reserveren voor de volgende dag kan tot {0} uur. Bel daarna Aurélie om de beschikbaarheid te controleren."
+"Réservation pour le lendemain possible jusqu'à {0} h. Passé cette heure, contactez-nous pour vérifier la disponibilité.": [
+"Booking for the next day is possible until {0}:00. After that, contact us to check availability.",
+"Se puede reservar para el día siguiente hasta las {0} h. Pasada esa hora, contáctenos para comprobar la disponibilidad.",
+"Eine Buchung für den Folgetag ist bis {0} Uhr möglich. Danach kontaktieren Sie uns bitte, um die Verfügbarkeit zu prüfen.",
+"Reserveren voor de volgende dag kan tot {0} uur. Neem daarna contact met ons op om de beschikbaarheid te controleren."
 ],
-"Appeler Aurélie": [
-"Call Aurélie",
-"Llamar a Aurélie",
-"Aurélie anrufen",
-"Aurélie bellen"
+"Contactez-nous": [
+"Contact us",
+"Contáctenos",
+"Kontaktieren Sie uns",
+"Neem contact op"
 ],
 "Écrire à Bike Tribu": [
 "Write to Bike Tribu",
@@ -2627,7 +2627,7 @@ const cutoffPassed=()=>parisNow().hour>=CONTACT.cutoff;
 function minDate(type){if(type==='lld'){const m=addMonths(todayISO(),1),d=addDays(todayISO(),+settings().lldLeadDays||0);return d>m?d:m}const n=parisNow();return addDays(n.date,cutoffPassed()?2:1)}
 function dateRule(type,from,days){
   if(!from)return 'Choisissez une date de début.';
-  if(type!=='lld'&&cutoffPassed()&&from===addDays(parisNow().date,1))return 'Les réservations pour demain sont closes. Appelez Aurélie pour vérifier la disponibilité.';
+  if(type!=='lld'&&cutoffPassed()&&from===addDays(parisNow().date,1))return 'Les réservations pour demain sont closes. Contactez-nous pour vérifier la disponibilité.';
   if(from<minDate(type))return type==='lld'?'Le délai minimal de commande en longue durée est d\'un mois : choisissez une date à partir du '+fdate(minDate(type))+'.':'Choisissez une date à partir de demain.';
   if(type==='weekend'&&dow(from)!==5)return 'Le week-end commence un vendredi.';
   if(summerBlock(type,from,days))return type==='essai'?'La semaine d\'essai n\'est pas proposée en juillet et août. Choisissez une date en dehors de ces mois, ou la formule Semaine.':'En juillet et août, nous louons à la semaine uniquement. Choisissez la formule Semaine.';
@@ -2926,13 +2926,10 @@ function homeView(){
   const bar=ed?`<div class="edbar"><b>Mise en page</b><span>Glissez les bulles · poignée ◢ = taille</span><div><button data-act="edDone">Terminer</button><button data-act="edCopy">Copier la config</button><button data-act="edReset">Réinitialiser</button></div>${S.edShow?`<textarea readonly rows="3" onfocus="this.select()">${esc(layJson())}</textarea>`:''}</div>`:'';
   return `<div class="homefit">
   <section class="scene"><img class="homelogo" src="${LOGO}" alt="Bike Tribu" width="144" height="144"><div class="head"><h1>Le vélo, tout simplement.</h1>${punch('home')}<div class="basee">Bike Tribu, entreprise basée à Labenne</div></div>
-  ${posterBox()}
   <nav class="spread" aria-label="Accueil">
    ${t('c-cat r','catalog','catalog','Catalogue',curLang()==='fr'?'Longue durée, courte durée, essai':'Courte durée')}
    ${t('c-book r','book','book','Réserver','En trois étapes')}
    ${t('c-mine l','mine','bike','Mes commandes','Contrats et caution')}
-   ${t('c-emp r','emp','work','Employeurs','Une flotte pour vos saisonniers')}
-   ${t('c-al l','notif','bell','Alertes','Entretiens et événements',n?`<span class="badge on-tile">${n}</span>`:'')}
   </nav>${bar}</section></div>`;
 }
 function posterBox(){
@@ -3072,8 +3069,8 @@ function bookView(){
 }
 function contactCard(book){
   const late=book&&cutoffPassed();
-  return `<div class="card stack contact"><h3>Une question ? Parlons-en</h3>${book?`<p class="muted">${late?'Les réservations pour demain sont closes. Appelez Aurélie pour vérifier la disponibilité.':'Réservation pour le lendemain possible jusqu\'à 17 h. Passé cette heure, appelez Aurélie pour vérifier la disponibilité.'}</p>`:''}
-  <div class="row"><a class="btn accent" href="tel:${CONTACT.tel}">Appeler Aurélie</a><a class="btn" href="mailto:${CONTACT.email}">Écrire à Bike Tribu</a></div>
+  return `<div class="card stack contact"><h3>Une question ? Parlons-en</h3>${book?`<p class="muted">${late?'Les réservations pour demain sont closes. Contactez-nous pour vérifier la disponibilité.':'Réservation pour le lendemain possible jusqu\'à 17 h. Passé cette heure, contactez-nous pour vérifier la disponibilité.'}</p>`:''}
+  <div class="row"><a class="btn accent" href="tel:${CONTACT.tel}">Contactez-nous</a><a class="btn" href="mailto:${CONTACT.email}">Écrire à Bike Tribu</a></div>
   <div class="note" data-notr>${CONTACT.phone} · ${CONTACT.email}</div></div>`;
 }
 function eligibleDates(type){
