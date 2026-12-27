@@ -2647,7 +2647,8 @@ function upl(v,m){return Math.ceil(Number(v)*modelMult(m)-1e-9)}
 function extraRate(from,m){const s=settings();return upl(isHigh(from)?s.extraDayHigh:s.extraDay,m)}
 function trialExtPrice(m){return upl(settings().trialExt,m)}
 function summerBlock(type,from,days){
-  if(type!=='weekend')return false;
+  /* 27/12/2026 (Thibaud) : ni week-end ni semaine d'essai en juillet-août */
+  if(type!=='weekend'&&type!=='essai')return false;
   const n=type==='weekend'?3:5;
   for(let i=0;i<n;i++)if(isHigh(addDays(from,i)))return true;
   return false;
