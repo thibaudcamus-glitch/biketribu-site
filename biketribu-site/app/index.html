@@ -2971,14 +2971,6 @@ function catalogView(){
     const ms=catModels(m=>m.short),dp=s.dayPrice!=null&&s.dayPrice!==''?eur(s.dayPrice)+' par jour':'XX € par jour';
     return `<div class="stack">${back}<h2>Courte durée</h2>
     ${nonFr?`<div class="note">La location longue durée 12-24-36 mois et la semaine d'essai sont pour l'instant proposées en français uniquement. Ici, vous pouvez réserver en courte durée : week-end, semaine ou à la carte.</div>`:''}
-    <div class="card stack"><h3>Tarifs TTC par vélo</h3>
-     <div class="row"><span class="grow">Week-end, dès le vendredi soir</span><b>${eur(s.weekend)}</b></div>
-     <div class="row"><span class="grow">Semaine, hors saison</span><b>${eur(s.weekLow)}</b></div>
-     <div class="row"><span class="grow">Semaine, juillet et août</span><b>${eur(s.weekHigh)}</b></div>
-     <div class="row"><span class="grow">Jour en semaine<br><span class="muted">2 jours minimum, jamais plus cher que la semaine</span></span><b>${dp}</b></div>
-     <div class="row"><span class="grow">Jour supplémentaire, hors juillet et août</span><b>${eur(s.extraDay)}</b></div>
-     <div class="row"><span class="grow">Jour supplémentaire, juillet et août</span><b>${eur(s.extraDayHigh)}</b></div>
-     <div class="muted">En juillet et août : 7 jours minimum. 2 casques, cadenas haute sécurité et assurance inclus. Caution de ${cautionTxt(cautionOf('semaine',null))} par empreinte bancaire, non débitée, la veille du départ.</div></div>
     ${ms.length?catGrid(ms,'short'):`<div class="card muted">Aucun vélo n'est proposé en courte durée pour le moment.</div>`}</div>`;
   }
   if(S.cat==='compat')return compatView(back);
