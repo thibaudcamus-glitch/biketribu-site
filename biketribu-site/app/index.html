@@ -133,6 +133,7 @@ canvas.sig{width:100%;height:140px;border:1.5px dashed var(--muted);border-radiu
 .hub .s{font-size:.82rem;color:var(--muted)}
 .ico-wrap{display:inline-flex;width:46px;height:46px;border-radius:14px;background:var(--brand);color:var(--accent);align-items:center;justify-content:center}
 .hub .badge.on-tile{top:12px;right:12px;margin:0;left:auto}
+.topback{display:flex;align-items:center;justify-content:space-between;gap:10px}.topback .steps{flex:1}.linkback.toback{align-self:flex-end;margin-left:auto}
 .linkback{align-self:flex-start;border:0;background:none;color:var(--brand);font-weight:700;cursor:pointer;padding:6px 0}
 .trialcta{background:var(--soft);border-color:transparent}
 .helpcta{background:#fff}
@@ -2895,10 +2896,12 @@ function punch(key){
 function punchKey(){return S.ctab==='catalog'?(S.cat?'cat_'+S.cat:'cat'):S.ctab}
 
 /* ---- Mise en page de l'accueil (déplacer / redimensionner les bulles) ---- */
-const LAY_DEFAULT={"cat":{"x":3.1,"y":33.4,"s":1.18},"book":{"x":63.6,"y":33.1,"s":1.23},"mine":{"x":31.6,"y":54,"s":1},"emp":{"x":1.5,"y":70.7,"s":1},"al":{"x":60,"y":78.8,"s":1},"pbox":{"x":14.1,"y":86.6,"s":1.34}}; /* collez ici la config copiée pour la figer : {"cat":{"x":..,"y":..,"s":..},...} */
+const LAY_DEFAULT={"cat":{"x":1.2,"y":30.9,"s":1.49},"book":{"x":1.4,"y":50.1,"s":1.6},"mine":{"x":1.4,"y":72,"s":1.46},"emp":{"x":1.5,"y":70.7,"s":1},"al":{"x":60,"y":78.8,"s":1},"pbox":{"x":14.1,"y":86.6,"s":1.34}}; /* 29/12/2026 : mise en page enregistrée par Thibaud */ /* collez ici la config copiée pour la figer : {"cat":{"x":..,"y":..,"s":..},...} */
 /* 27/12/2026 : la mise en page est enregistrée pour tous dans settings/ui (layout) par l'équipe ; LAY_DEFAULT sert si rien n'est enregistré */
-let LAY=LAY_DEFAULT;
-function uiDoc(){return S.d.ui||{}}
+/* 29/12/2026 : la dernière mise en page et les textes modifiés (settings/ui) sont gardés sur l'appareil, pour les afficher dès l'ouverture, avant la réponse du serveur */
+const UI_CACHE=(function(){try{return JSON.parse(localStorage.getItem('bt_ui_cache')||'null')||{}}catch(e){return {}}})();
+let LAY=(UI_CACHE.layout&&Object.keys(UI_CACHE.layout).length)?UI_CACHE.layout:LAY_DEFAULT;
+function uiDoc(){return S.d.ui||UI_CACHE||{}}
 function saveLay(){}
 async function saveLayRemote(){if(!Store.isAdmin)return;const L=JSON.parse(layJson());await Store.set('settings','ui',{...uiDoc(),layout:L})}
 /* ---- Mode Édition (équipe, 27/12/2026) : textes de l'appli modifiables en cliquant dessus ----
@@ -3010,7 +3013,7 @@ function catalogView(){
      ${big('essai','k-essai','Essai','À partir de '+eur(s.trialPrice)+' la semaine, remboursés si vous rejoignez la tribu','hub-essai')}
     </nav></div>`;
   }
-  const back=nonFr?'':`<button class="linkback" data-act="catBack">← Catalogue</button>`;
+  const back=nonFr?'':`<button class="linkback toback" data-act="catBack">← Catalogue</button>`;
   if(S.cat==='lld'){
     const ms=catModels(m=>m.lld!=null&&m.lld!=='');
     return `<div class="stack">${back}<h2>Longue durée 12-24-36 mois</h2>
@@ -3052,7 +3055,7 @@ function compatView(back){
   const head=CMP_IDS.map((id,i)=>`<th scope="col" class="cmpbike${nm(id)?'':' off'}" data-act="cmpGo" data-id="${id}">${IMG[id]?`<img src="${IMG[id]}" alt="">`:''}<span>${CMP_SHORT[i]}</span></th>`).join('');
   const rows=CMP_ROWS.map(r=>`<tr><th scope="row">${esc(r.l)}</th>${CMP_IDS.map((id,i)=>`<td class="${r.i.includes(i)?'y':'n'}" data-act="cmpGo" data-id="${id}" title="Voir ce vélo">${r.i.includes(i)?'✓':'–'}</td>`).join('')}</tr>`).join('');
   const notes=CMP_ROWS.filter(r=>r.n&&r.k!=='1|0|0').map(r=>`<li><b>${esc(r.l)}</b> : ${esc(r.n)}</li>`).join('');
-  return `<div class="stack" data-notr><button class="linkback" data-act="${S.cat==='compat'&&S.compatFrom==='lld'?'catOpen':'catBack'}" data-c="lld">← ${S.compatFrom==='lld'?'Longue durée':'Catalogue'}</button><h2>Quel vélo pour qui ?</h2>
+  return `<div class="stack" data-notr><button class="linkback toback" data-act="${S.cat==='compat'&&S.compatFrom==='lld'?'catOpen':'catBack'}" data-c="lld">← ${S.compatFrom==='lld'?'Longue durée':'Catalogue'}</button><h2>Quel vélo pour qui ?</h2>
   <div class="muted">Une case cochée signifie que le modèle convient à la composition. Touchez une case ou une photo pour voir le vélo. « 2 adultes » signifie que les deux adultes montent sur le même vélo. Bébé : moins de 4 ans. Enfant : 4 ans et plus.</div>
   <div class="cmpwrap"><table class="cmp"><thead><tr><th scope="col">Qui roule ?</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
   <div class="card stack"><h3>À savoir</h3><ul class="cmpnotes">${notes}</ul></div>
@@ -3111,7 +3114,7 @@ function bookView(){
   const bm=f.step>=2?active.find(x=>x.id===f.modelId):null;
   let bar='';
   if(bm){const q=quote({...f,model:bm});bar=f.type==='lld'?`<div class="bar"><span>Loyer tout compris, ${q.months} mois</span><b>${eurc(q.monthly)}<small> TTC / mois</small></b></div>`:`<div class="bar"><span>Total</span><b>${eur(q.total)}<small> TTC</small></b></div>`}
-  return `<div class="stack">${dots}${f.step===1?step1():f.step===2?(lldF&&f.eq?stepEq():lldF&&f.fm?stepFmLld():step2()):step3()}${contactCard(!lldF)}</div>${bar}`;
+  return `<div class="stack"><div class="topback">${dots}${cur>1?'<button class="linkback toback" data-act="back">← Retour</button>':''}</div>${f.step===1?step1():f.step===2?(lldF&&f.eq?stepEq():lldF&&f.fm?stepFmLld():step2()):step3()}${contactCard(!lldF)}</div>${bar}`;
 }
 function contactCard(book){
   const late=book&&cutoffPassed();
@@ -3456,7 +3459,7 @@ function seasonView(){
 /* ========== Volet employeurs : location longue durée de flotte ========== */
 function employView(){
   const t=S.empTab||'';
-  if(t==='emp'||t==='season')return `<div class="stack"><button class="linkback" data-act="empTab" data-k="">← Employeurs</button>${t==='season'?seasonView():empLldView()}</div>`;
+  if(t==='emp'||t==='season')return `<div class="stack"><button class="linkback toback" data-act="empTab" data-k="">← Employeurs</button>${t==='season'?seasonView():empLldView()}</div>`;
   return `<div class="stack"><h2>Employeurs</h2>
    <div class="card stack"><h3>Employeurs</h3><p>Un vélo de qualité par collaborateur, tout compris, sur 36 mois. Conversion de salaire ou réduction d'IS de 25 % : l'employeur y gagne, le salarié aussi.</p><button class="btn accent" data-act="empTab" data-k="emp">Employeurs</button></div>
    <div class="card stack"><h3>Employeurs contrats saisonniers</h3><p>Vos saisonniers sont logés. Offrez-leur aussi de quoi rouler : chaque vélo pour moins de 100 € TTC par mois.</p><button class="btn accent" data-act="empTab" data-k="season">Employeurs contrats saisonniers</button></div>
@@ -4173,7 +4176,7 @@ async function syncConfigV2(){
   const cols=['catalog','accessories','promos','stock','slots','events','bookings','applications','fleet','equip'];
   cols.forEach(col=>{Store.sub(col,rows=>{if(col==='catalog')rows=rows.map(applyShort).sort((a,b)=>modelRank(a.id)-modelRank(b.id));S.d[col]=rows;S.loaded[col]=true;raf()})});
   if(Store.isAdmin)Store.sub('incidents',rows=>{S.d.incidents=rows;raf()});
-  Store.sub('settings',rows=>{const m=rows.find(r=>r.id==='main');S.d.settings=m?(({id,...r})=>r)(m):{};const u=rows.find(r=>r.id==='ui');S.d.ui=u?(({id,...r})=>r)(u):{};if(!S.edit)LAY=(S.d.ui.layout&&Object.keys(S.d.ui.layout).length)?S.d.ui.layout:LAY_DEFAULT;raf()});
+  Store.sub('settings',rows=>{const m=rows.find(r=>r.id==='main');S.d.settings=m?(({id,...r})=>r)(m):{};const u=rows.find(r=>r.id==='ui');S.d.ui=u?(({id,...r})=>r)(u):{};try{localStorage.setItem('bt_ui_cache',JSON.stringify(S.d.ui))}catch(e){}if(!S.edit)LAY=(S.d.ui.layout&&Object.keys(S.d.ui.layout).length)?S.d.ui.layout:LAY_DEFAULT;raf()});
   if(Store.mode==='local'&&!Object.keys(Store.mem.catalog||{}).length){await seedBase();await seedDemo()}
   render();
   setTimeout(()=>ensureEquip().catch(()=>{}),1800);
