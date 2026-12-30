@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
       type: str(raw.type, 10), months: Number(raw.months) || 36, modelId: str(raw.modelId, 80), from: str(raw.from, 10),
       days: Number(raw.days) || 2, extraDays: Number(raw.extraDays) || 0,
       accs: strArr(raw.accs), equips: strArr(raw.equips), color: str(raw.color, 80),
-      trialWe: !!raw.trialWe, partyOpen: !!raw.partyOpen,
+      trialWe: !!raw.trialWe, mob: str(raw.type, 10) === "lld" && !!raw.mob, partyOpen: !!raw.partyOpen,
       party: { adults: Math.max(1, Math.min(4, Number(p.adults) || 1)), kids: (Array.isArray(p.kids) ? p.kids.slice(0, 6) : []).map((k: unknown) => (k === "" || k == null ? "" : Math.max(0, Math.min(17, Number(k) || 0)))) },
       delivery: { mode: d.mode === "domicile" ? "domicile" : "atelier", address: str(d.address, 200), zip: str(d.zip, 10), city: str(d.city, 100), slot: str(d.slot, 60), notes: str(d.notes, 500) },
       promoCode: str(raw.promoCode, 40),
