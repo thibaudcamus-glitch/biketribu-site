@@ -2321,6 +2321,18 @@ const TR={
 "{0} Tag (Abholung in der Werkstatt)",
 "{0} dag (ophalen in de werkplaats)"
 ],
+"Facultative. Rembourse un taxi ou un remorquage, en cas de crevaison, panne, endommagement du vélo à son stationnement (vélo immobilisé). Vous rentrez chez vous l'esprit serein.": [
+"Optional. Reimburses a taxi or towing in the event of a puncture, breakdown or damage to the bike while parked (bike immobilised). You get home with peace of mind.",
+"Facultativa. Reembolsa un taxi o una grúa en caso de pinchazo, avería o daños a la bicicleta estacionada (bicicleta inmovilizada). Vuelve a casa con total tranquilidad.",
+"Optional. Erstattet ein Taxi oder das Abschleppen bei einer Reifenpanne, einer Panne oder einer Beschädigung des abgestellten Fahrrads (Fahrrad fahruntüchtig). Sie kommen entspannt nach Hause.",
+"Facultatief. Vergoedt een taxi of het wegslepen bij een lekke band, pech of schade aan de geparkeerde fiets (fiets onbruikbaar). U komt zorgeloos thuis."
+],
+"Option Poursuite de mobilité (assurance Tulip)": [
+"Continued Mobility option (Tulip insurance)",
+"Opción Continuidad de movilidad (seguro Tulip)",
+"Option Mobilitätsgarantie (Versicherung Tulip)",
+"Optie Mobiliteitsgarantie (verzekering Tulip)"
+],
 "{0} jours en juillet-août": [
 "{0} days in July-August",
 "{0} días en julio-agosto",
@@ -3297,7 +3309,7 @@ function step2(){
   <div class="card stack"><h3>${f.type==='lld'?'Pour rouler équipé':'Options'}</h3>
    ${f.type==='lld'?'':`<div><b>Inclus : 2 casques</b></div>`}
    ${f.type==='essai'?`<label class="row"><input type="checkbox" data-act="toggleTrialWe" ${f.trialWe?'checked':''}> <span class="grow">Prolonger l'essai avec le week-end (vélo gardé jusqu'au lundi)</span><b>+${eur(trialExtPrice(m))}</b></label>`:''}
-   ${f.type==='lld'?`<label class="row"><input type="checkbox" data-act="toggleMob" ${f.mob?'checked':''}> <span class="grow">Option Poursuite de mobilité (assurance Tulip)<br><span class="muted">Facultative. Rembourse un taxi ou un dépannage si le vélo est immobilisé, ou un autre transport s'il est inutilisable, dans les limites de la notice (article 9.6 des CGV).</span></span><b>+${eur(settings().mobilityMonthly)} / mois</b></label>`:''}
+   ${f.type==='lld'?`<label class="row"><input type="checkbox" data-act="toggleMob" ${f.mob?'checked':''}> <span class="grow">Option Poursuite de mobilité (assurance Tulip)<br><span class="muted">Facultative. Rembourse un taxi ou un remorquage, en cas de crevaison, panne, endommagement du vélo à son stationnement (vélo immobilisé). Vous rentrez chez vous l'esprit serein.</span></span><b>+${eur(settings().mobilityMonthly)} / mois</b></label>`:''}
    ${f.type==='lld'?`<details class="accfold"${f.accs.length?' open':''}><summary><span class="grow">Voir les options à l'achat</span><span class="muted">${f.accs.length?f.accs.length+' choisie'+(f.accs.length>1?'s':''):'casques, pluie, confort'}</span></summary><div class="muted">Réglées une seule fois avec votre apport initial. Elles ne changent pas votre loyer.</div>`:''}
    ${accs.length?accs.map(a=>{const out=f.type==='lld'&&itemLeft(a)<=0&&!f.accs.includes(a.id);return `<label class="row"><input type="checkbox" data-act="toggleAcc" data-id="${esc(a.id)}" ${f.accs.includes(a.id)?'checked':''} ${out?'disabled':''}> ${accImg(a)}<span class="grow${out?' muted':''}">${esc(a.name)}</span><b>${out?'Épuisé':esc(accLabel(a,f.type))}</b></label>`}).join(''):`<div class="muted">Le pack haute sécurité (antivol à alarme, traceur GPS antivol anonymisé (vélos électriques uniquement), assurance) est déjà inclus. Aucune option à ajouter.</div>`}
    ${f.type==='lld'?'</details>':''}
