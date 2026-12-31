@@ -2485,7 +2485,7 @@ const STATUS_CLS={attente:'warn',confirmee:'',livree:'ok',terminee:'',annulee:'b
 
 const DEFAULT_SETTINGS={
   stripeLink:'', depositPct:30, deliveryFee:0, trialPrice:150, trialExt:49, tarranPct:32.6, extraDayHigh:45, vat:20, maintInterval:6, invoiceSeq:0,
-  lldDeposit:180, earlyAmount:10, earlyMax:8, earlyCount:0, lldOnline:[36,24,12], lldPack:{36:35,24:41,12:58}, dayPrice:50, lldLeadDays:30, cautionShort:500, cautionTrial:500, cautionLLD:500, mobilityMonthly:5,
+  lldDeposit:180, earlyAmount:10, earlyMax:8, earlyCount:0, lldOnline:[36,24,12], lldPack:{36:35,24:41,12:58}, dayPrice:50, lldLeadDays:30, cautionShort:500, cautionTrial:500, cautionLLD:1500, mobilityMonthly:5,
   weekHigh:330, weekLow:230, weekend:100, extraDay:30, highMonths:'7,8',
   season3:75, season4:99, seasonCapacity:20, seasonYear:2027,
   communes:['Ondres','Saint-Martin-de-Seignanx','Tarnos','Labenne','Orx','Bénesse-Maremne','Saint-Vincent-de-Tyrosse','Saint-Geours-de-Maremne','Angresse','Capbreton','Hossegor','Seignosse','Soustons','Vieux-Boucau','Tosse','Saubion'],
@@ -2613,7 +2613,7 @@ const Store={mode:'init',sb:null,uid:'',isAdmin:false,canWrite:false,anon:true,e
 };
 
 /* ========== Logique métier ========== */
-function settings(){const r=Object.assign({},DEFAULT_SETTINGS,S.d.settings||{},{company:Object.assign({},DEFAULT_SETTINGS.company,(S.d.settings||{}).company||{})});if(r.dayPrice==null||r.dayPrice==='')r.dayPrice=DEFAULT_SETTINGS.dayPrice;if(r.contractV!==DEFAULT_SETTINGS.contractV){r.contractV=DEFAULT_SETTINGS.contractV;r.contractLLD=DEFAULT_SETTINGS.contractLLD;r.contractShort=DEFAULT_SETTINGS.contractShort;r.contractTrial=DEFAULT_SETTINGS.contractTrial}if(!r.contractTrial)r.contractTrial=DEFAULT_SETTINGS.contractTrial;if(r.cautionV!=='v61'){r.cautionShort=r.cautionTrial=r.cautionLLD=500;r.communes=DEFAULT_SETTINGS.communes}if(r.cautionLLD==null)r.cautionLLD=500;if(r.mobilityMonthly==null||r.mobilityMonthly==='')r.mobilityMonthly=DEFAULT_SETTINGS.mobilityMonthly;return r}
+function settings(){const r=Object.assign({},DEFAULT_SETTINGS,S.d.settings||{},{company:Object.assign({},DEFAULT_SETTINGS.company,(S.d.settings||{}).company||{})});if(r.dayPrice==null||r.dayPrice==='')r.dayPrice=DEFAULT_SETTINGS.dayPrice;if(r.contractV!==DEFAULT_SETTINGS.contractV){r.contractV=DEFAULT_SETTINGS.contractV;r.contractLLD=DEFAULT_SETTINGS.contractLLD;r.contractShort=DEFAULT_SETTINGS.contractShort;r.contractTrial=DEFAULT_SETTINGS.contractTrial}if(!r.contractTrial)r.contractTrial=DEFAULT_SETTINGS.contractTrial;if(r.cautionV!=='v62'){r.cautionShort=r.cautionTrial=500;r.cautionLLD=1500;r.communes=DEFAULT_SETTINGS.communes}if(r.cautionLLD==null)r.cautionLLD=1500;if(r.mobilityMonthly==null||r.mobilityMonthly==='')r.mobilityMonthly=DEFAULT_SETTINGS.mobilityMonthly;return r}
 function unitsOf(modelId){return S.d.stock.filter(u=>u.modelId===modelId&&u.state!=='hors-service'&&u.state!=='demo').length}
 function occupied(modelId,from,to){return S.d.slots.filter(s=>s.modelId===modelId&&s.from<to&&s.to>from).length}
 function availability(modelId,from,to,type){if(type==='lld')return 1;return unitsOf(modelId)-occupied(modelId,from,to)}
@@ -3772,7 +3772,7 @@ function aSettings(){
    ${num('Frais de livraison à domicile (€ TTC)','deliveryFee','0 = sans frais. À confirmer.')}
    ${num('Caution location courte (€ TTC)','cautionShort','Empreinte bancaire non débitée, prise la veille du départ, libérée au retour. Vide = « XX € » affiché au client.')}
    ${num('Caution semaine d\'essai (€ TTC)','cautionTrial','Vide = « XX € » affiché au client.')}
-   ${num('Dépôt de garantie 36 mois (€ TTC)','cautionLLD','Empreinte bancaire prise la veille de la mise à disposition (article 5 des CGV).')}
+   ${num('Dépôt de garantie longue durée (€ TTC)','cautionLLD','Empreinte bancaire prise la veille de la mise à disposition (article 5 des CGV).')}
    ${num('Taux de TVA (%)','vat','20 % dans le catalogue et les plaquettes.')}</div>
   <label class="f">Lien de paiement Stripe (montant libre)<input class="inp" data-bind="sf.stripeLink" value="${esc(f.stripeLink||'')}" placeholder="https://buy.stripe.com/…"><span class="muted">Vide = paiement simulé. Rempli : le client paie sur Stripe, puis vous validez le paiement dans la réservation (bouton « Marquer payé »). Le lien doit commencer par https://buy.stripe.com/. Le montant de chaque paiement est pré-rempli automatiquement : dans Stripe, le lien doit être de type « Le client choisit le montant ».</span></label>
   <label class="f">Communes desservies (séparées par des virgules)<input class="inp" data-bind="sf.communesText" value="${esc(f.communesText!=null?f.communesText:f.communes.join(', '))}"></label>
@@ -4200,10 +4200,10 @@ async function ensureEquip(){
 
 const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 async function syncCautionV52(){
-  if(!Store.isAdmin||(S.d.settings||{}).cautionV==='v60')return;
+  if(!Store.isAdmin||(S.d.settings||{}).cautionV==='v62')return;
   if(!S.loaded.settings&&!S.d.settings)return setTimeout(()=>syncCautionV52().catch(()=>{}),1500);
   const {contractLLD,contractShort,contractTrial,...rest}=S.d.settings||{};
-  await Store.set('settings','main',{...rest,cautionShort:500,cautionTrial:500,cautionLLD:500,communes:DEFAULT_SETTINGS.communes,cautionV:'v61',contractV:DEFAULT_SETTINGS.contractV});
+  await Store.set('settings','main',{...rest,cautionShort:500,cautionTrial:500,cautionLLD:1500,communes:DEFAULT_SETTINGS.communes,cautionV:'v62',contractV:DEFAULT_SETTINGS.contractV});
 }
 async function syncModelsV53(){
   if(!Store.isAdmin||settings().modelsV==='v55')return;
