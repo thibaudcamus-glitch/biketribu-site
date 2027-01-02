@@ -1401,6 +1401,12 @@ const TR={
 "Zusammenfassung",
 "Samenvatting"
 ],
+"Louer": [
+"Rent",
+"Alquilar",
+"Mieten",
+"Huren"
+],
 "Réserver": [
 "Book",
 "Reservar",
@@ -3041,7 +3047,7 @@ function homeView(){
   <section class="scene"><img class="homelogo" src="${LOGO}" alt="Bike Tribu" width="144" height="144"><div class="head"><h1>Le vélo, tout simplement.</h1>${punch('home')}<div class="basee">Bike Tribu, entreprise basée à Labenne</div></div>
   <nav class="spread" aria-label="Accueil">
    ${t('c-cat r','catalog','catalog','Catalogue',curLang()==='fr'?'Longue durée, courte durée, essai':'Courte durée')}
-   ${t('c-book r','book','book','Réserver','En trois étapes')}
+   ${t('c-book r','book','book','Louer','En trois étapes')}
    ${t('c-mine l','mine','bike','Mes commandes','Contrats et caution')}
   </nav>${bar}</section></div>`;
 }
@@ -3063,7 +3069,7 @@ function catalogView(){
     return `<div class="stack"><h2>Catalogue</h2>
     <nav class="cathub" aria-label="Catalogue">
      ${big('lld','k-lld','Longue durée 12-24-36 mois',from!=null?'À partir de '+eurc(from)+' par mois sur 36 mois, tout compris':'Un loyer, tout compris','hub-lld')}
-     ${big('short','k-short','Courte durée','Week-end '+eur(s.weekend)+', semaine dès '+eur(s.weekLow)+', à la carte','gorille-kong')}
+     ${big('short','k-short','Courte durée','Week-end '+eur(s.weekend)+', semaine dès '+eur(s.weekLow)+', à la carte','gorille-bambino')}
      ${big('essai','k-essai','Essai','À partir de '+eur(s.trialPrice)+' la semaine, remboursés si vous rejoignez la tribu','hub-essai')}
     </nav></div>`;
   }
