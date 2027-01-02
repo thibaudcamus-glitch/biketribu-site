@@ -3160,7 +3160,7 @@ function clientView(){
   const tab=(t,l,ic,extra)=>`<button data-act="ctab" data-t="${t}" ${S.ctab===t?'aria-current="page"':''}>${ico(ic,22)}<span>${l}</span>${extra||''}</button>`;
   const pun=S.ctab==='home'?'':punch(punchKey());
   const keepFr=S.ctab==='emp'||S.ctab==='notif';
-  return `<main class="client${S.ctab==='home'?' home':''}"${keepFr?' data-notr':''}>${pun}${body}</main><nav class="tabbar" aria-label="Navigation">${tab('home','Accueil','home')}${tab('catalog','Catalogue','catalog')}${tab('book','Réserver','book')}${tab('mine','Mes commandes','bike')}${tab('emp','Employeurs','work')}${tab('notif','Alertes','bell',n?`<span class="badge">${n}</span>`:'')}</nav>`;
+  return `<main class="client${S.ctab==='home'?' home':''}"${keepFr?' data-notr':''}>${pun}${body}</main><nav class="tabbar" aria-label="Navigation">${tab('home','Accueil','home')}${tab('catalog','Catalogue','catalog')}${tab('book','Louer','book')}${tab('mine','Mes commandes','bike')}${tab('emp','Employeurs','work')}${tab('notif','Alertes','bell',n?`<span class="badge">${n}</span>`:'')}</nav>`;
 }
 function enforceLang(){const f=S.flow;if(curLang()!=='fr'&&(f.type==='lld'||f.type==='essai')){f.type='semaine';f.pref=f.pref||'';f.from='';f.modelId='';f.accs=[];f.equips=[];f.eq=false;f.trialWe=false;f.err='';f.step=1}}
 function bookView(){
